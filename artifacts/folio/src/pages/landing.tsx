@@ -239,7 +239,7 @@ function buildContinuousSpiralPath(
   return pts.join(" ");
 }
 
-const SPIRAL_PATH = buildContinuousSpiralPath(180, 180, 5.4, 155, 360);
+const SPIRAL_PATH = buildContinuousSpiralPath(180, 180, 2.7, 152, 260);
 
 function AquaSpiralDisc() {
   return (
@@ -310,7 +310,7 @@ function AquaSpiralDisc() {
             d={SPIRAL_PATH}
             fill="none"
             stroke="#06347a"
-            strokeWidth="14"
+            strokeWidth="23"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -319,7 +319,7 @@ function AquaSpiralDisc() {
             d={SPIRAL_PATH}
             fill="none"
             stroke="url(#aquaSpiralMain)"
-            strokeWidth="11.2"
+            strokeWidth="19"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -328,43 +328,13 @@ function AquaSpiralDisc() {
             d={SPIRAL_PATH}
             fill="none"
             stroke="url(#aquaSpiralGloss)"
-            strokeWidth="4.2"
+            strokeWidth="7.2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            transform="translate(0, -1.8)"
+            transform="translate(0, -3)"
           />
         </g>
       </svg>
-
-      {/* Glossy Aqua-Green Badge overlapping right edge (echoing "Version 10.1") */}
-      <div
-        className="absolute -right-2 top-[53%] -translate-y-1/2 flex h-[92px] w-[92px] sm:h-[104px] sm:w-[104px] flex-col items-center justify-center rounded-full text-white select-none"
-        style={{
-          background:
-            "radial-gradient(circle at 38% 24%, #b9ff9e 0%, #39c92a 42%, #138a12 82%, #0a5c0a 100%)",
-          boxShadow:
-            "0 8px 18px rgba(10, 92, 10, 0.45), inset 0 2px 3px rgba(255,255,255,0.85), inset 0 -4px 8px rgba(4, 54, 4, 0.45)",
-          border: "1.5px solid #1e7f1b",
-        }}
-      >
-        {/* Top glass pill highlight */}
-        <span
-          className="pointer-events-none absolute top-[6px] h-[34%] w-[68%] rounded-full"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.1) 100%)",
-          }}
-        />
-        <span className="relative z-10 text-[11px] font-medium tracking-wide text-white/95 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
-          Folio
-        </span>
-        <span
-          className="relative z-10 -mt-1 text-[28px] sm:text-[32px] leading-none font-normal text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
-          style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
-        >
-          1.0
-        </span>
-      </div>
     </div>
   );
 }
