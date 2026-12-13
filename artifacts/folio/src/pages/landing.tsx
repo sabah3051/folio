@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   Globe2,
   PenTool,
-  ArrowRight,
   CheckCircle2,
   MessagesSquare,
   Plus,
@@ -22,7 +21,6 @@ import {
   Loader2,
 } from "lucide-react";
 import {
-  useGetDashboardSummary,
   useCreateCounselorSession,
   useCreateCaseTask,
   useAnalyzeApplicantInsights,
@@ -497,18 +495,9 @@ export default function Landing() {
   const { toast } = useToast();
   const qc = useQueryClient();
 
-  const { data: summary } = useGetDashboardSummary();
   const createSession = useCreateCounselorSession();
   const createTask = useCreateCaseTask();
   const analyzeInsights = useAnalyzeApplicantInsights();
-
-  const todayFormatted = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date());
 
   const handleFileChange = async (
     kind: "resume" | "transcript",
@@ -949,42 +938,6 @@ export default function Landing() {
           </div>
         </div>
       </main>
-
-      {/* Classic 2001 Timestamp + Bottom Status Ticker */}
-      <footer className="mx-auto w-full max-w-[960px] px-4 pb-3">
-        <div className="mb-1 text-right text-[11px] text-[#8a94a2]">
-          {todayFormatted}
-        </div>
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#96a4b8] px-3 py-1.5 text-[12px]"
-          style={{
-            background: "linear-gradient(180deg, #f6f9fc 0%, #e4ebf4 100%)",
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <span
-              className="rounded-[3px] px-2 py-0.5 text-[11px] font-semibold text-white"
-              style={{
-                background: "linear-gradient(180deg, #7498c6 0%, #4b72a6 100%)",
-              }}
-            >
-              Folio Desk
-            </span>
-            <span className="text-[#26303d]">
-              {summary
-                ? `${summary.totalEssays} essays (${summary.totalWordsWritten} words) · ${summary.completedTasks}/${summary.totalTasks} casework tasks done · Readiness ${summary.readinessScore}%`
-                : "Your personal undergraduate & graduate counselor, caseworker, and essayist."}
-            </span>
-          </div>
-          <Link
-            href="/essays"
-            className="inline-flex items-center gap-1 font-medium text-[#0b5ec4] hover:underline"
-          >
-            Open Essay Studio
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </footer>
 
       {/* Personalized Insights Results Window */}
       {showInsightsModal && insights && (

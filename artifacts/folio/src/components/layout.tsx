@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ArrowRight } from "lucide-react";
-import { useGetDashboardSummary } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 
 const TOP_TABS = [
@@ -13,18 +11,9 @@ const TOP_TABS = [
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  const { data: summary } = useGetDashboardSummary();
 
   const isActive = (href: string) =>
     href === "/" ? location === "/" : location.startsWith(href);
-
-  const todayFormatted = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date());
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-white text-[#1c2129]">
@@ -72,42 +61,6 @@ export function Layout({ children }: { children: ReactNode }) {
       >
         <div className="mx-auto max-w-[980px]">{children}</div>
       </main>
-
-      {/* Classic 2001 Bottom Status Bar */}
-      <footer className="mx-auto w-full max-w-[960px] px-4 pb-4">
-        <div className="mb-1 text-right text-[11px] text-[#8a94a2]">
-          {todayFormatted}
-        </div>
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#96a4b8] px-3 py-1.5 text-[12px]"
-          style={{
-            background: "linear-gradient(180deg, #f6f9fc 0%, #e4ebf4 100%)",
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <span
-              className="rounded-[3px] px-2 py-0.5 text-[11px] font-semibold text-white"
-              style={{
-                background: "linear-gradient(180deg, #7498c6 0%, #4b72a6 100%)",
-              }}
-            >
-              Folio Desk
-            </span>
-            <span className="text-[#26303d]">
-              {summary
-                ? `${summary.totalEssays} essays (${summary.totalWordsWritten} words) · ${summary.completedTasks}/${summary.totalTasks} casework tasks done · Readiness ${summary.readinessScore}%`
-                : "Your personal undergraduate & graduate counselor, caseworker, and essayist."}
-            </span>
-          </div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 font-medium text-[#0b5ec4] hover:underline"
-          >
-            Back to Homepage
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </footer>
     </div>
   );
 }
