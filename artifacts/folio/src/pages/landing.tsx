@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Award,
@@ -19,13 +19,17 @@ import {
   FileText,
   Sparkles,
   Loader2,
+  Home,
+  ArrowRight,
 } from "lucide-react";
 import {
   useCreateCounselorSession,
   useCreateCaseTask,
+  useCreateEssay,
   useAnalyzeApplicantInsights,
   getListCounselorSessionsQueryKey,
   getListCaseTasksQueryKey,
+  getListEssaysQueryKey,
   getGetDashboardSummaryQueryKey,
   type ApplicantInsightsResult,
   type CategoryInsight,
@@ -44,6 +48,7 @@ interface ServiceItem {
   id: string;
   label: string;
   shortLabel: string;
+  tabHeading: string;
   side: "left" | "right";
   orbGradient: string;
   orbShadow: string;
@@ -65,6 +70,7 @@ const SERVICES: ServiceItem[] = [
     id: "scholarships",
     label: "Scholarships",
     shortLabel: "Scholarships",
+    tabHeading: "Scholarships You Qualify For",
     side: "left",
     orbGradient: "radial-gradient(circle at 32% 28%, #ffe999 0%, #f0ad1c 48%, #b86800 100%)",
     orbShadow: "0 10px 22px -6px rgba(184, 104, 0, 0.55)",
@@ -92,6 +98,7 @@ const SERVICES: ServiceItem[] = [
     id: "programs",
     label: "Programs",
     shortLabel: "Programs",
+    tabHeading: "Programs You Should Apply To",
     side: "left",
     orbGradient: "radial-gradient(circle at 32% 28%, #9be3ff 0%, #2492e8 50%, #0d4fa6 100%)",
     orbShadow: "0 10px 22px -6px rgba(13, 79, 166, 0.52)",
@@ -119,6 +126,7 @@ const SERVICES: ServiceItem[] = [
     id: "internships",
     label: "Internships",
     shortLabel: "Internships",
+    tabHeading: "Internships You Should Apply To",
     side: "left",
     orbGradient: "radial-gradient(circle at 32% 28%, #9ef7d4 0%, #1cb383 50%, #0b6b4c 100%)",
     orbShadow: "0 10px 22px -6px rgba(11, 107, 76, 0.5)",
@@ -146,6 +154,7 @@ const SERVICES: ServiceItem[] = [
     id: "fellowships",
     label: "Fellowships",
     shortLabel: "Fellowships",
+    tabHeading: "Fellowships You Should Apply To",
     side: "left",
     orbGradient: "radial-gradient(circle at 32% 28%, #d4b8ff 0%, #7d4ee8 50%, #421d9e 100%)",
     orbShadow: "0 10px 22px -6px rgba(66, 29, 158, 0.52)",
@@ -173,6 +182,7 @@ const SERVICES: ServiceItem[] = [
     id: "test-prep",
     label: "Test Preparation Programs",
     shortLabel: "Test Prep",
+    tabHeading: "Test Preparation Programs",
     side: "right",
     orbGradient: "radial-gradient(circle at 32% 28%, #a6d8ff 0%, #2a7be0 50%, #103e8a 100%)",
     orbShadow: "0 10px 22px -6px rgba(16, 62, 138, 0.52)",
@@ -200,6 +210,7 @@ const SERVICES: ServiceItem[] = [
     id: "refugee-casework",
     label: "Refugee Asylum Casework Services",
     shortLabel: "Refugee Casework",
+    tabHeading: "Refugee Asylum Casework Services",
     side: "right",
     orbGradient: "radial-gradient(circle at 32% 28%, #ffc0c8 0%, #e04c63 50%, #94192e 100%)",
     orbShadow: "0 10px 22px -6px rgba(148, 25, 46, 0.5)",
@@ -227,6 +238,7 @@ const SERVICES: ServiceItem[] = [
     id: "immigrant-casework",
     label: "Immigrant Casework Services",
     shortLabel: "Immigrant Casework",
+    tabHeading: "Immigrant Casework Services",
     side: "right",
     orbGradient: "radial-gradient(circle at 32% 28%, #a6f2b4 0%, #2fb852 50%, #126e2c 100%)",
     orbShadow: "0 10px 22px -6px rgba(18, 110, 44, 0.5)",
@@ -254,6 +266,7 @@ const SERVICES: ServiceItem[] = [
     id: "essay-assistant",
     label: "Essay Assistant",
     shortLabel: "Essay Assistant",
+    tabHeading: "Essay Assistant",
     side: "right",
     orbGradient: "radial-gradient(circle at 32% 28%, #99d6ff 0%, #1485e6 48%, #07468c 100%)",
     orbShadow: "0 10px 22px -6px rgba(7, 70, 140, 0.55)",
@@ -281,11 +294,7 @@ const SERVICES: ServiceItem[] = [
   },
 ];
 
-const TOP_TABS = [
-  { label: "Essay Studio", href: "/essays" },
-  { label: "Counselor", href: "/counselor" },
-  { label: "Caseworker", href: "/caseworker" },
-];
+const SESSION_STORAGE_KEY = "folio_uploaded_insights_v1";
 
 function buildContinuousSpiralPath(
   cx: number,
@@ -485,8 +494,8 @@ export default function Landing() {
   const [resumeDoc, setResumeDoc] = useState<UploadedDoc | null>(null);
   const [transcriptDoc, setTranscriptDoc] = useState<UploadedDoc | null>(null);
   const [insights, setInsights] = useState<ApplicantInsightsResult | null>(null);
-  const [showInsightsModal, setShowInsightsModal] = useState(false);
-  const [selectedInsightTab, setSelectedInsightTab] = useState<string>("scholarships");
+  const [tabsOpen, setTabsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>("home");
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
 
   const resumeInputRef = useRef<HTMLInputElement | null>(null);
@@ -497,7 +506,108 @@ export default function Landing() {
 
   const createSession = useCreateCounselorSession();
   const createTask = useCreateCaseTask();
+  const createEssay = useCreateEssay();
   const analyzeInsights = useAnalyzeApplicantInsights();
+
+  // Restore generated tabs if user navigates back from Essay Studio / Counselor
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as {
+          insights: ApplicantInsightsResult;
+          applicantLevel: ApplicantLevel;
+          resumeFileName?: string | null;
+          transcriptFileName?: string | null;
+          activeTab?: string;
+        };
+        if (parsed.insights) {
+          setInsights(parsed.insights);
+          setApplicantLevel(parsed.applicantLevel ?? "undergraduate");
+          if (parsed.resumeFileName) {
+            setResumeDoc({ fileName: parsed.resumeFileName, text: null, base64: null });
+          }
+          if (parsed.transcriptFileName) {
+            setTranscriptDoc({ fileName: parsed.transcriptFileName, text: null, base64: null });
+          }
+          setTabsOpen(true);
+          setActiveTab(parsed.activeTab ?? "scholarships");
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const persistSession = (
+    nextInsights: ApplicantInsightsResult,
+    nextLevel: ApplicantLevel,
+    nextResumeName: string | null,
+    nextTranscriptName: string | null,
+    nextTab: string,
+  ) => {
+    try {
+      sessionStorage.setItem(
+        SESSION_STORAGE_KEY,
+        JSON.stringify({
+          insights: nextInsights,
+          applicantLevel: nextLevel,
+          resumeFileName: nextResumeName,
+          transcriptFileName: nextTranscriptName,
+          activeTab: nextTab,
+        }),
+      );
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const runAnalysis = (
+    nextResume: UploadedDoc | null,
+    nextTranscript: UploadedDoc | null,
+    level: ApplicantLevel = applicantLevel,
+    query: string = searchQuery,
+  ) => {
+    setTabsOpen(true);
+    setActiveTab("scholarships");
+
+    analyzeInsights.mutate(
+      {
+        data: {
+          applicantLevel: level,
+          query: query.trim(),
+          resumeFileName: nextResume?.fileName ?? null,
+          resumeText: nextResume?.text ?? null,
+          resumeBase64: nextResume?.base64 ?? null,
+          transcriptFileName: nextTranscript?.fileName ?? null,
+          transcriptText: nextTranscript?.text ?? null,
+          transcriptBase64: nextTranscript?.base64 ?? null,
+        },
+      },
+      {
+        onSuccess: (result) => {
+          setInsights(result);
+          setTabsOpen(true);
+          const firstTab = result.categories[0]?.serviceId ?? "scholarships";
+          setActiveTab(firstTab);
+          persistSession(
+            result,
+            level,
+            nextResume?.fileName ?? null,
+            nextTranscript?.fileName ?? null,
+            firstTab,
+          );
+        },
+        onError: () => {
+          toast({
+            title: "Analysis failed",
+            description: "Could not generate insights right now. Please try again.",
+            variant: "destructive",
+          });
+        },
+      },
+    );
+  };
 
   const handleFileChange = async (
     kind: "resume" | "transcript",
@@ -514,15 +624,30 @@ export default function Landing() {
     }
     try {
       const doc = await readUploadedFile(file);
+      const nextResume = kind === "resume" ? doc : resumeDoc;
+      const nextTranscript = kind === "transcript" ? doc : transcriptDoc;
+
       if (kind === "resume") {
         setResumeDoc(doc);
       } else {
         setTranscriptDoc(doc);
       }
-      toast({
-        title: kind === "resume" ? "Resume attached" : "Transcript attached",
-        description: `${file.name} is ready for insights analysis.`,
-      });
+
+      if (nextResume && nextTranscript) {
+        toast({
+          title: "Resume & Transcript uploaded",
+          description: "Opening your personalized tabs for every service...",
+        });
+        runAnalysis(nextResume, nextTranscript);
+      } else {
+        toast({
+          title: kind === "resume" ? "Resume attached" : "Transcript attached",
+          description:
+            kind === "resume"
+              ? "Now upload your transcript to automatically open your personalized tabs."
+              : "Now upload your resume to automatically open your personalized tabs.",
+        });
+      }
     } catch {
       toast({
         title: "Could not read file",
@@ -532,42 +657,43 @@ export default function Landing() {
     }
   };
 
-  const handleAnalyze = (e?: React.FormEvent) => {
+  const handleAnalyzeSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
-    analyzeInsights.mutate(
-      {
-        data: {
-          applicantLevel,
-          query: searchQuery.trim(),
-          resumeFileName: resumeDoc?.fileName ?? null,
-          resumeText: resumeDoc?.text ?? null,
-          resumeBase64: resumeDoc?.base64 ?? null,
-          transcriptFileName: transcriptDoc?.fileName ?? null,
-          transcriptText: transcriptDoc?.text ?? null,
-          transcriptBase64: transcriptDoc?.base64 ?? null,
-        },
-      },
-      {
-        onSuccess: (result) => {
-          setInsights(result);
-          if (result.categories.length > 0) {
-            setSelectedInsightTab(result.categories[0].serviceId);
-          }
-          setShowInsightsModal(true);
-        },
-        onError: () => {
-          toast({
-            title: "Analysis failed",
-            description: "Could not generate insights right now. Please try again.",
-            variant: "destructive",
-          });
-        },
-      },
-    );
+    runAnalysis(resumeDoc, transcriptDoc);
+  };
+
+  const handleClearTabs = () => {
+    setTabsOpen(false);
+    setActiveTab("home");
+    setInsights(null);
+    setResumeDoc(null);
+    setTranscriptDoc(null);
+    try {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
   };
 
   const getInsightForService = (serviceId: string): CategoryInsight | undefined =>
     insights?.categories.find((c) => c.serviceId === serviceId);
+
+  const handleSelectBubble = (service: ServiceItem) => {
+    if (tabsOpen) {
+      setActiveTab(service.id);
+      if (insights) {
+        persistSession(
+          insights,
+          applicantLevel,
+          resumeDoc?.fileName ?? null,
+          transcriptDoc?.fileName ?? null,
+          service.id,
+        );
+      }
+      return;
+    }
+    setActiveService(service);
+  };
 
   const handleStartSession = (service: ServiceItem) => {
     const levelLabel = applicantLevel === "graduate" ? "Graduate" : "Undergraduate";
@@ -579,7 +705,7 @@ export default function Landing() {
         },
       },
       {
-        onSuccess: () => {
+        onSuccess: (s) => {
           qc.invalidateQueries({ queryKey: getListCounselorSessionsQueryKey() });
           qc.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
           toast({
@@ -587,12 +713,46 @@ export default function Landing() {
             description: `Opened a ${service.persona} thread for ${service.label}.`,
           });
           setActiveService(null);
-          setShowInsightsModal(false);
-          setLocation("/counselor");
+          setLocation(`/counselor?session=${s.id}`);
         },
         onError: () => {
           toast({
             title: "Could not start session",
+            description: "Please try again.",
+            variant: "destructive",
+          });
+        },
+      },
+    );
+  };
+
+  const handleStartEssayFromRec = (title: string, fitReason: string, nextStep: string) => {
+    const isGrad = applicantLevel === "graduate";
+    createEssay.mutate(
+      {
+        data: {
+          title,
+          essayType: isGrad ? "personal_statement" : "personal_statement",
+          prompt: `${fitReason} — ${nextStep}`,
+          targetSchool: isGrad ? "Graduate Applications" : "Common App",
+          wordLimit: isGrad ? 1000 : 650,
+          status: "brainstorming",
+          content: "",
+        },
+      },
+      {
+        onSuccess: (essay) => {
+          qc.invalidateQueries({ queryKey: getListEssaysQueryKey() });
+          qc.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
+          toast({
+            title: "Essay opened in Essay Studio",
+            description: title,
+          });
+          setLocation(`/essays/${essay.id}`);
+        },
+        onError: () => {
+          toast({
+            title: "Could not create essay",
             description: "Please try again.",
             variant: "destructive",
           });
@@ -636,53 +796,18 @@ export default function Landing() {
     );
   };
 
-  const activeCategoryInsight = insights?.categories.find(
-    (c) => c.serviceId === selectedInsightTab,
-  );
+  const activeTabService =
+    activeTab !== "home" ? SERVICES.find((s) => s.id === activeTab) ?? null : null;
+  const activeTabInsight = activeTabService
+    ? getInsightForService(activeTabService.id)
+    : undefined;
 
   return (
     <div className="min-h-[100dvh] bg-white text-[#1c2129] flex flex-col">
-      {/* Classic 2001 Apple Aqua Tabbed Header */}
-      <header className="w-full pt-2">
-        <div className="mx-auto max-w-[960px] px-3">
-          <nav
-            aria-label="Primary navigation"
-            className="grid grid-cols-2 sm:grid-cols-4 gap-[2px]"
-          >
-            <Link
-              href="/"
-              data-testid="tab-home"
-              className="flex h-[32px] items-center justify-center rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2 text-[12.5px] font-semibold text-[#0b5ec4] transition"
-              style={{
-                background:
-                  "linear-gradient(180deg, #ffffff 0%, #eef2f7 48%, #d7dfe9 52%, #e8edf4 100%)",
-                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.95)",
-              }}
-            >
-              Homepage
-            </Link>
-
-            {TOP_TABS.map((tab) => (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                data-testid={`tab-${tab.label.toLowerCase().replace(/\s+/g, "-")}`}
-                className="flex h-[32px] items-center justify-center rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2 text-[12.5px] font-medium text-[#2c3440] hover:text-[#0b5ec4] transition"
-                style={{
-                  background:
-                    "linear-gradient(180deg, #fcfdff 0%, #e7ecf2 48%, #cfd7e2 52%, #dfe5ee 100%)",
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.9)",
-                }}
-              >
-                {tab.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-
-        {/* Aqua Search + Resume & Transcript Upload Bar (Undergrad & Graduate) */}
+      {/* Top Aqua Search + Resume & Transcript Upload Bar (no static tabs above) */}
+      <header className="sticky top-0 z-40 w-full bg-white">
         <div
-          className="w-full border-y border-[#9ea7b3]"
+          className="w-full border-b border-[#9ea7b3]"
           style={{
             background:
               "linear-gradient(180deg, #f5f8fc 0%, #e0e6f0 55%, #d2dae6 100%)",
@@ -690,8 +815,8 @@ export default function Landing() {
           }}
         >
           <form
-            onSubmit={handleAnalyze}
-            className="mx-auto flex max-w-[980px] flex-wrap items-center justify-center gap-2 px-3 py-1.5"
+            onSubmit={handleAnalyzeSubmit}
+            className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-center gap-2 px-3 py-2"
           >
             {/* Undergrad / Graduate Segmented Pill */}
             <div
@@ -790,7 +915,7 @@ export default function Landing() {
             {resumeDoc ? (
               <span className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#157be6]/40 bg-[#e8f4ff] px-2.5 text-[11.5px] font-medium text-[#0c56b0]">
                 <FileText className="h-3 w-3 shrink-0" />
-                <span className="max-w-[96px] truncate">{resumeDoc.fileName}</span>
+                <span className="max-w-[100px] truncate">{resumeDoc.fileName}</span>
                 <button
                   type="button"
                   onClick={() => setResumeDoc(null)}
@@ -819,7 +944,7 @@ export default function Landing() {
             {transcriptDoc ? (
               <span className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#157be6]/40 bg-[#e8f4ff] px-2.5 text-[11.5px] font-medium text-[#0c56b0]">
                 <FileText className="h-3 w-3 shrink-0" />
-                <span className="max-w-[96px] truncate">{transcriptDoc.fileName}</span>
+                <span className="max-w-[100px] truncate">{transcriptDoc.fileName}</span>
                 <button
                   type="button"
                   onClick={() => setTranscriptDoc(null)}
@@ -869,269 +994,399 @@ export default function Landing() {
                 </>
               )}
             </button>
-
-            {insights && !showInsightsModal && (
-              <button
-                type="button"
-                onClick={() => setShowInsightsModal(true)}
-                className="text-[11.5px] font-semibold text-[#0b5ec4] hover:underline"
-              >
-                View Results
-              </button>
-            )}
           </form>
         </div>
-      </header>
 
-      {/* Main 2001 Apple Hero Composition */}
-      <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col items-center justify-center px-4 pt-2 pb-2 sm:pt-3">
-        <h1
-          className="text-center text-[34px] sm:text-[42px] md:text-[46px] leading-[1.02] tracking-[-0.03em] text-[#11151b] font-normal select-none"
-          style={{
-            fontFamily: "'EB Garamond', Georgia, serif",
-            transform: "scaleX(0.9)",
-          }}
-        >
-          The center of your
-          <br />
-          {applicantLevel === "graduate" ? "graduate journey." : "college journey."}
-        </h1>
-
-        {/* Desktop: true circular orbit hugging the central disc */}
-        <div className="relative mt-1 hidden lg:flex h-[425px] w-[760px] items-center justify-center">
-          <AquaSpiralDisc />
-          {SERVICES.map((service, idx) => {
-            const anglesDeg = [-130, -163, 163, 130, -50, -17, 17, 50];
-            const rad = (anglesDeg[idx] * Math.PI) / 180;
-            const rx = 258;
-            const ry = 195;
-            const x = Math.round(Math.cos(rad) * rx);
-            const y = Math.round(Math.sin(rad) * ry);
-            return (
-              <div
-                key={service.id}
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-                style={{ marginLeft: `${x}px`, marginTop: `${y}px` }}
-              >
-                <ServiceBubble
-                  service={service}
-                  hasInsight={Boolean(getInsightForService(service.id))}
-                  onSelect={setActiveService}
-                />
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Mobile / Tablet fallback */}
-        <div className="mt-4 flex flex-col items-center gap-6 lg:hidden w-full">
-          <AquaSpiralDisc />
-          <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
-            {SERVICES.map((service) => (
-              <ServiceBubble
-                key={service.id}
-                service={service}
-                hasInsight={Boolean(getInsightForService(service.id))}
-                onSelect={setActiveService}
-              />
-            ))}
-          </div>
-        </div>
-      </main>
-
-      {/* Personalized Insights Results Window */}
-      {showInsightsModal && insights && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
-          onClick={() => setShowInsightsModal(false)}
-        >
-          <div
-            className="relative flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[#9ba8b8] bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Aqua Window Titlebar */}
-            <div
-              className="flex items-center justify-between border-b border-[#b7c2d0] px-4 py-2.5"
-              style={{
-                background: "linear-gradient(180deg, #f8fafd 0%, #dce3ee 100%)",
-              }}
-            >
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowInsightsModal(false)}
-                  aria-label="Close"
-                  className="h-3 w-3 rounded-full bg-[#ff5f56] border border-[#d63e36] hover:brightness-95"
-                />
-                <span className="h-3 w-3 rounded-full bg-[#ffbd2e] border border-[#d99a14]" />
-                <span className="h-3 w-3 rounded-full bg-[#27c93f] border border-[#199e2d]" />
-              </div>
-              <span className="text-[12.5px] font-semibold text-[#2a3340]">
-                {insights.applicantLevel === "graduate"
-                  ? "Graduate Applicant Insights"
-                  : "Undergraduate Applicant Insights"}
-              </span>
+        {/* Dynamic Icon Tabs — automatically opened when Resume + Transcript are uploaded */}
+        {tabsOpen && (
+          <div className="w-full border-b border-[#9ea7b3] bg-[#f4f7fb] pt-2">
+            <div className="mx-auto flex max-w-[1160px] items-end gap-1 overflow-x-auto px-3">
+              {/* Home Tab */}
               <button
                 type="button"
-                onClick={() => setShowInsightsModal(false)}
-                className="text-[#5c6775] hover:text-[#1c2129]"
-                aria-label="Close insights"
+                onClick={() => setActiveTab("home")}
+                data-testid="dynamic-tab-home"
+                className={`flex h-[32px] shrink-0 items-center gap-1.5 rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-3 text-[12px] transition ${
+                  activeTab === "home"
+                    ? "font-semibold text-[#0b5ec4]"
+                    : "font-medium text-[#2c3440] hover:text-[#0b5ec4]"
+                }`}
+                style={{
+                  background:
+                    activeTab === "home"
+                      ? "linear-gradient(180deg, #ffffff 0%, #f2f7fd 48%, #dde9f8 52%, #ffffff 100%)"
+                      : "linear-gradient(180deg, #fcfdff 0%, #e7ecf2 48%, #cfd7e2 52%, #dfe5ee 100%)",
+                  boxShadow:
+                    activeTab === "home"
+                      ? "inset 0 1px 0 #ffffff, inset 0 2px 0 rgba(21, 123, 230, 0.25)"
+                      : "inset 0 1px 0 rgba(255,255,255,0.9)",
+                }}
               >
-                <X className="h-4 w-4" />
+                <Home className="h-3.5 w-3.5" />
+                <span>Home</span>
+              </button>
+
+              {/* One Aqua Tab per Orbiting Icon */}
+              {SERVICES.map((service) => {
+                const Icon = service.icon;
+                const isActive = activeTab === service.id;
+                const catInsight = getInsightForService(service.id);
+                const count = catInsight?.recommendations.length ?? 0;
+
+                return (
+                  <button
+                    key={service.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(service.id);
+                      if (insights) {
+                        persistSession(
+                          insights,
+                          applicantLevel,
+                          resumeDoc?.fileName ?? null,
+                          transcriptDoc?.fileName ?? null,
+                          service.id,
+                        );
+                      }
+                    }}
+                    data-testid={`dynamic-tab-${service.id}`}
+                    className={`flex h-[32px] shrink-0 items-center gap-1.5 rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2.5 text-[12px] transition ${
+                      isActive
+                        ? "font-semibold text-[#0b5ec4]"
+                        : "font-medium text-[#2c3440] hover:text-[#0b5ec4]"
+                    }`}
+                    style={{
+                      background: isActive
+                        ? "linear-gradient(180deg, #ffffff 0%, #f2f7fd 48%, #dde9f8 52%, #ffffff 100%)"
+                        : "linear-gradient(180deg, #fcfdff 0%, #e7ecf2 48%, #cfd7e2 52%, #dfe5ee 100%)",
+                      boxShadow: isActive
+                        ? "inset 0 1px 0 #ffffff, inset 0 2px 0 rgba(21, 123, 230, 0.25)"
+                        : "inset 0 1px 0 rgba(255,255,255,0.9)",
+                    }}
+                  >
+                    <span
+                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full"
+                      style={{ background: service.orbGradient }}
+                    >
+                      <Icon className="h-2.5 w-2.5 text-white" />
+                    </span>
+                    <span className="whitespace-nowrap">{service.shortLabel}</span>
+                    {count > 0 && (
+                      <span className="rounded-full bg-[#157be6]/15 px-1.5 py-0.2 text-[10px] font-semibold text-[#0b5ec4]">
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+
+              {/* Close tabs button */}
+              <button
+                type="button"
+                onClick={handleClearTabs}
+                title="Close personalized tabs"
+                aria-label="Close personalized tabs"
+                className="mb-1 ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#5c6775] hover:bg-[#dfe6f0] hover:text-[#1c2129]"
+              >
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
+          </div>
+        )}
+      </header>
 
-            <div className="overflow-y-auto p-5 space-y-4">
-              {/* Applicant Snapshot */}
-              <div className="rounded-lg border border-[#cfe2f7] bg-[#f2f8ff] p-3.5">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#0c5ec2]">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>
-                    {insights.applicantLevel === "graduate"
-                      ? "Graduate Profile Synthesis"
-                      : "Undergraduate Profile Synthesis"}
-                  </span>
-                  {resumeDoc && (
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium normal-case text-[#334155] border border-[#cbd5e1]">
-                      Resume: {resumeDoc.fileName}
-                    </span>
-                  )}
-                  {transcriptDoc && (
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium normal-case text-[#334155] border border-[#cbd5e1]">
-                      Transcript: {transcriptDoc.fileName}
-                    </span>
-                  )}
+      {/* Main Content: Either the 2001 Apple Spiral Hub OR the Active Icon Tab Workspace */}
+      {!tabsOpen || activeTab === "home" ? (
+        <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col items-center justify-center px-4 pt-3 pb-4 sm:pt-5">
+          <h1
+            className="text-center text-[34px] sm:text-[42px] md:text-[46px] leading-[1.02] tracking-[-0.03em] text-[#11151b] font-normal select-none"
+            style={{
+              fontFamily: "'EB Garamond', Georgia, serif",
+              transform: "scaleX(0.9)",
+            }}
+          >
+            The center of your
+            <br />
+            {applicantLevel === "graduate" ? "graduate journey." : "college journey."}
+          </h1>
+
+          {/* Desktop: true circular orbit hugging the central disc */}
+          <div className="relative mt-1 hidden lg:flex h-[425px] w-[760px] items-center justify-center">
+            <AquaSpiralDisc />
+            {SERVICES.map((service, idx) => {
+              const anglesDeg = [-130, -163, 163, 130, -50, -17, 17, 50];
+              const rad = (anglesDeg[idx] * Math.PI) / 180;
+              const rx = 258;
+              const ry = 195;
+              const x = Math.round(Math.cos(rad) * rx);
+              const y = Math.round(Math.sin(rad) * ry);
+              return (
+                <div
+                  key={service.id}
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                  style={{ marginLeft: `${x}px`, marginTop: `${y}px` }}
+                >
+                  <ServiceBubble
+                    service={service}
+                    hasInsight={Boolean(getInsightForService(service.id))}
+                    onSelect={handleSelectBubble}
+                  />
                 </div>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#1e293b]">
-                  {insights.profileSummary}
-                </p>
-              </div>
+              );
+            })}
+          </div>
 
-              {/* Category Tabs */}
-              <div className="flex flex-wrap gap-1.5">
-                {insights.categories.map((cat) => (
-                  <button
-                    key={cat.serviceId}
-                    type="button"
-                    onClick={() => setSelectedInsightTab(cat.serviceId)}
-                    className={`rounded-full px-3 py-1 text-[12px] font-medium transition border ${
-                      selectedInsightTab === cat.serviceId
-                        ? "border-[#0d62c9] text-white shadow-sm"
-                        : "border-[#cbd5e1] bg-[#f8fafc] text-[#334155] hover:border-[#94a3b8]"
-                    }`}
-                    style={
-                      selectedInsightTab === cat.serviceId
-                        ? {
-                            background:
-                              "linear-gradient(180deg, #52b7ff 0%, #157be6 55%, #0d62c9 100%)",
-                          }
-                        : undefined
-                    }
-                  >
-                    {cat.categoryLabel}
-                  </button>
-                ))}
+          {/* Mobile / Tablet fallback */}
+          <div className="mt-4 flex flex-col items-center gap-6 lg:hidden w-full">
+            <AquaSpiralDisc />
+            <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
+              {SERVICES.map((service) => (
+                <ServiceBubble
+                  key={service.id}
+                  service={service}
+                  hasInsight={Boolean(getInsightForService(service.id))}
+                  onSelect={handleSelectBubble}
+                />
+              ))}
+            </div>
+          </div>
+        </main>
+      ) : (
+        /* Personalized Full-Page Aqua Tab Workspace for the Active Icon */
+        <main className="mx-auto w-full max-w-[980px] flex-1 px-4 py-7 sm:px-6">
+          {/* Applicant Profile Synthesis Banner */}
+          {insights && (
+            <div className="mb-6 rounded-2xl border border-[#cfe2f7] bg-[#f2f8ff] p-4 shadow-sm">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#0c5ec2]">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>
+                  {insights.applicantLevel === "graduate"
+                    ? "Graduate Applicant Profile"
+                    : "Undergraduate Applicant Profile"}
+                </span>
+                {resumeDoc && (
+                  <span className="rounded-full border border-[#cbd5e1] bg-white px-2.5 py-0.5 text-[11px] font-medium normal-case text-[#334155]">
+                    Resume: {resumeDoc.fileName}
+                  </span>
+                )}
+                {transcriptDoc && (
+                  <span className="rounded-full border border-[#cbd5e1] bg-white px-2.5 py-0.5 text-[11px] font-medium normal-case text-[#334155]">
+                    Transcript: {transcriptDoc.fileName}
+                  </span>
+                )}
               </div>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#1e293b]">
+                {insights.profileSummary}
+              </p>
+            </div>
+          )}
 
-              {/* Active Category Recommendations */}
-              {activeCategoryInsight && (() => {
-                const matchedService =
-                  SERVICES.find((s) => s.id === activeCategoryInsight.serviceId) ??
-                  SERVICES[0];
-                return (
-                  <div className="space-y-3 rounded-lg border border-[#e2e8f0] bg-white p-4">
+          {/* Loading State while AI analyzes the uploaded Resume & Transcript */}
+          {analyzeInsights.isPending && (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-[#cfd7e2] bg-[#f8fafd] px-6 py-16 text-center">
+              <Loader2 className="h-8 w-8 animate-spin text-[#157be6]" />
+              <h2
+                className="mt-4 text-3xl text-[#141921]"
+                style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
+              >
+                Reading your resume & transcript...
+              </h2>
+              <p className="mt-2 max-w-md text-[13.5px] text-[#4b5563]">
+                Matching your coursework, GPA, activities, and goals to scholarships, programs, internships, fellowships, test prep, casework, and essay angles.
+              </p>
+            </div>
+          )}
+
+          {/* Active Icon Tab Recommendations */}
+          {!analyzeInsights.isPending && activeTabService && (() => {
+            const Icon = activeTabService.icon;
+            const isGrad = applicantLevel === "graduate";
+            const fallbackHighlights = isGrad
+              ? activeTabService.highlightsGrad
+              : activeTabService.highlightsUndergrad;
+            const isEssayTab = activeTabService.id === "essay-assistant";
+
+            return (
+              <div className="space-y-6">
+                {/* Tab Header */}
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#dde3ec] pb-5">
+                  <div className="flex items-start gap-4">
+                    <span
+                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full"
+                      style={{
+                        background: activeTabService.orbGradient,
+                        boxShadow: `${activeTabService.orbShadow}, inset 0 2px 3px rgba(255,255,255,0.85)`,
+                      }}
+                    >
+                      <Icon className="h-7 w-7 text-white" />
+                    </span>
                     <div>
-                      <h3
-                        className="text-xl text-[#141921]"
+                      <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#0c5ec2]">
+                        {isGrad ? "Graduate Recommendations" : "Undergraduate Recommendations"}
+                      </p>
+                      <h1
+                        className="mt-1 text-3xl sm:text-4xl leading-tight text-[#141921]"
                         style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
                       >
-                        {activeCategoryInsight.categoryLabel}
-                      </h3>
-                      <p className="mt-0.5 text-[12.5px] text-[#475569]">
-                        {activeCategoryInsight.matchSummary}
+                        {activeTabService.tabHeading}
+                      </h1>
+                      <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-[#475569]">
+                        {activeTabInsight?.matchSummary ??
+                          (isGrad
+                            ? activeTabService.summaryGrad
+                            : activeTabService.summaryUndergrad)}
                       </p>
                     </div>
+                  </div>
 
-                    <div className="space-y-2.5">
-                      {activeCategoryInsight.recommendations.map((rec) => (
-                        <div
-                          key={rec.name}
-                          className="rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-3 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
-                        >
-                          <div className="space-y-1">
-                            <p className="text-[13px] font-semibold text-[#0f172a]">
-                              {rec.name}
-                            </p>
-                            <p className="text-[12.5px] text-[#334155]">
-                              {rec.fitReason}
-                            </p>
-                            <p className="text-[12px] text-[#0c5ec2]">
-                              Next step: {rec.nextStep}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            disabled={createTask.isPending}
-                            onClick={() =>
-                              handleAddTask(
-                                rec.name,
-                                `${rec.fitReason} Next step: ${rec.nextStep}`,
-                                matchedService.taskCategory,
-                              )
-                            }
-                            className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[#aeb9c7] px-3 py-1.5 text-[11.5px] font-medium text-[#27313f] hover:bg-white transition"
-                            style={{
-                              background:
-                                "linear-gradient(180deg, #ffffff 0%, #e5ebf2 100%)",
-                            }}
-                          >
-                            <Plus className="h-3 w-3" />
-                            Add Task
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isEssayTab && (
                       <button
                         type="button"
-                        disabled={createSession.isPending}
-                        onClick={() => handleStartSession(matchedService)}
-                        className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] font-medium text-white shadow-sm transition hover:brightness-105"
+                        onClick={() => setLocation("/essays")}
+                        data-testid="button-open-essay-studio"
+                        className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold text-white shadow-sm transition hover:brightness-105"
                         style={{
                           background:
                             "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
+                          boxShadow:
+                            "0 3px 8px rgba(13, 98, 201, 0.35), inset 0 1px 1px rgba(255,255,255,0.7)",
                         }}
                       >
-                        <MessagesSquare className="h-3.5 w-3.5" />
-                        Discuss {matchedService.shortLabel} with AI
+                        <PenTool className="h-3.5 w-3.5" />
+                        Open Essay Studio
+                        <ArrowRight className="h-3.5 w-3.5" />
                       </button>
-                      {matchedService.directRoute && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowInsightsModal(false);
-                            setLocation(matchedService.directRoute!);
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#aeb9c7] px-3.5 py-1.5 text-[12px] font-medium text-[#27313f] hover:bg-[#f1f5f9]"
-                        >
-                          <PenTool className="h-3.5 w-3.5" />
-                          {matchedService.directRouteLabel}
-                        </button>
-                      )}
-                    </div>
+                    )}
+                    <button
+                      type="button"
+                      disabled={createSession.isPending}
+                      onClick={() => handleStartSession(activeTabService)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#aeb9c7] px-4 py-2 text-[12.5px] font-medium text-[#27313f] transition hover:bg-[#f1f5f9]"
+                      style={{
+                        background: "linear-gradient(180deg, #ffffff 0%, #e5ebf2 100%)",
+                      }}
+                    >
+                      <MessagesSquare className="h-3.5 w-3.5" />
+                      Discuss with AI{" "}
+                      {activeTabService.persona === "caseworker"
+                        ? "Caseworker"
+                        : activeTabService.persona === "essayist"
+                          ? "Essayist"
+                          : "Counselor"}
+                    </button>
                   </div>
-                );
-              })()}
-            </div>
-          </div>
-        </div>
+                </div>
+
+                {/* Personalized AI Matches */}
+                <div className="grid gap-4">
+                  {activeTabInsight && activeTabInsight.recommendations.length > 0
+                    ? activeTabInsight.recommendations.map((rec, idx) => (
+                        <div
+                          key={`${rec.name}-${idx}`}
+                          data-testid={`rec-card-${activeTabService.id}-${idx}`}
+                          className="rounded-2xl border border-[#cfd7e2] bg-white p-5 shadow-[0_2px_8px_rgba(15,35,65,0.05)] transition hover:border-[#9eb7d9]"
+                        >
+                          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                            <div className="space-y-1.5">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold text-white"
+                                  style={{ background: activeTabService.orbGradient }}
+                                >
+                                  {idx + 1}
+                                </span>
+                                <h3
+                                  className="text-xl font-medium text-[#111827]"
+                                  style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
+                                >
+                                  {rec.name}
+                                </h3>
+                              </div>
+                              <p className="text-[13.5px] leading-relaxed text-[#334155]">
+                                {rec.fitReason}
+                              </p>
+                              <p className="text-[12.5px] font-medium text-[#0c5ec2]">
+                                Next step: {rec.nextStep}
+                              </p>
+                            </div>
+
+                            <div className="flex shrink-0 flex-wrap items-center gap-2">
+                              {isEssayTab && (
+                                <button
+                                  type="button"
+                                  disabled={createEssay.isPending}
+                                  onClick={() =>
+                                    handleStartEssayFromRec(
+                                      rec.name,
+                                      rec.fitReason,
+                                      rec.nextStep,
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-sm transition hover:brightness-105 disabled:opacity-60"
+                                  style={{
+                                    background:
+                                      "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
+                                  }}
+                                >
+                                  <PenTool className="h-3.5 w-3.5" />
+                                  Draft in Studio
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                disabled={createTask.isPending}
+                                onClick={() =>
+                                  handleAddTask(
+                                    rec.name,
+                                    `${rec.fitReason} Next step: ${rec.nextStep}`,
+                                    activeTabService.taskCategory,
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 rounded-full border border-[#aeb9c7] px-3.5 py-1.5 text-[12px] font-medium text-[#27313f] transition hover:bg-[#f8fafc] disabled:opacity-60"
+                                style={{
+                                  background:
+                                    "linear-gradient(180deg, #ffffff 0%, #e5ebf2 100%)",
+                                }}
+                              >
+                                <Plus className="h-3.5 w-3.5" />
+                                Add to Checklist
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    : fallbackHighlights.map((item, idx) => (
+                        <div
+                          key={item.name}
+                          className="rounded-2xl border border-[#cfd7e2] bg-white p-5 shadow-sm"
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1b8ef2]" />
+                            <div>
+                              <h3
+                                className="text-xl text-[#111827]"
+                                style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
+                              >
+                                {idx + 1}. {item.name}
+                              </h3>
+                              <p className="mt-1 text-[13.5px] text-[#475569]">
+                                {item.detail}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                </div>
+              </div>
+            );
+          })()}
+        </main>
       )}
 
-      {/* Interactive Service Spotlight Modal (when clicking any of the 8 bubbles) */}
+      {/* Interactive Service Spotlight Modal (when clicking any of the 8 bubbles before uploading) */}
       {activeService && (() => {
         const isGrad = applicantLevel === "graduate";
-        const serviceInsight = getInsightForService(activeService.id);
         const summaryText = isGrad
           ? activeService.summaryGrad
           : activeService.summaryUndergrad;
@@ -1203,26 +1458,6 @@ export default function Landing() {
                     </p>
                   </div>
                 </div>
-
-                {/* Personalized AI Insights (if user already ran the search/upload bar) */}
-                {serviceInsight && (
-                  <div className="space-y-2 rounded-lg border border-[#b9d8f8] bg-[#f2f8ff] p-3.5">
-                    <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0c5ec2]">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Your Personalized Insights
-                    </p>
-                    <p className="text-[12.5px] text-[#1e293b]">
-                      {serviceInsight.matchSummary}
-                    </p>
-                    {serviceInsight.recommendations.map((rec) => (
-                      <div key={rec.name} className="rounded bg-white/90 p-2.5 text-[12px] border border-[#dcebfa]">
-                        <p className="font-semibold text-[#0f172a]">{rec.name}</p>
-                        <p className="text-[#334155]">{rec.fitReason}</p>
-                        <p className="mt-0.5 text-[#0c5ec2]">Next: {rec.nextStep}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
 
                 <div className="space-y-2 rounded-lg border border-[#e2e7ef] bg-[#f8fafc] p-3.5">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">

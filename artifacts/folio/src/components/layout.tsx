@@ -1,56 +1,33 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { cn } from "@/lib/utils";
-
-const TOP_TABS = [
-  { href: "/", label: "Homepage" },
-  { href: "/essays", label: "Essay Studio" },
-  { href: "/counselor", label: "Counselor" },
-  { href: "/caseworker", label: "Caseworker" },
-];
+import { ArrowLeft } from "lucide-react";
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
 
-  const isActive = (href: string) =>
-    href === "/" ? location === "/" : location.startsWith(href);
-
   return (
     <div className="flex min-h-[100dvh] flex-col bg-white text-[#1c2129]">
-      {/* Classic 2001 Apple Aqua Tabbed Header (identical to Homepage) */}
-      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-sm pt-2 border-b border-[#9ea7b3] shadow-[0_2px_5px_rgba(0,0,0,0.06)]">
-        <div className="mx-auto max-w-[960px] px-3">
-          <nav
-            aria-label="Primary navigation"
-            className="grid grid-cols-2 sm:grid-cols-4 gap-[2px]"
+      {/* Clean Brushed-Silver Aqua Top Bar with Back to Homepage */}
+      <header
+        className="sticky top-0 z-40 w-full border-b border-[#9ea7b3]"
+        style={{
+          background:
+            "linear-gradient(180deg, #f5f8fc 0%, #e0e6f0 55%, #d2dae6 100%)",
+          boxShadow: "0 2px 5px rgba(0,0,0,0.08)",
+        }}
+      >
+        <div className="mx-auto flex max-w-[980px] items-center justify-between px-4 py-2 sm:px-6">
+          <Link
+            href="/"
+            data-testid="link-back-home"
+            className="inline-flex h-[28px] items-center gap-1.5 rounded-full border border-[#96a3b3] px-3 text-[12px] font-medium text-[#2c3440] hover:text-[#0b5ec4] transition"
+            style={{
+              background: "linear-gradient(180deg, #ffffff 0%, #e4eaf2 100%)",
+            }}
           >
-            {TOP_TABS.map((tab) => {
-              const active = isActive(tab.href);
-              return (
-                <Link
-                  key={tab.href}
-                  href={tab.href}
-                  data-testid={`link-nav-${tab.label.toLowerCase().replace(/\s/g, "-")}`}
-                  className={cn(
-                    "flex h-[32px] items-center justify-center rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2 text-[12.5px] transition",
-                    active
-                      ? "font-semibold text-[#0b5ec4]"
-                      : "font-medium text-[#2c3440] hover:text-[#0b5ec4]",
-                  )}
-                  style={{
-                    background: active
-                      ? "linear-gradient(180deg, #ffffff 0%, #f2f7fd 48%, #dde9f8 52%, #edf4fc 100%)"
-                      : "linear-gradient(180deg, #fcfdff 0%, #e7ecf2 48%, #cfd7e2 52%, #dfe5ee 100%)",
-                    boxShadow: active
-                      ? "inset 0 1px 0 #ffffff, inset 0 2px 0 rgba(21, 123, 230, 0.25)"
-                      : "inset 0 1px 0 rgba(255,255,255,0.9)",
-                  }}
-                >
-                  {tab.label}
-                </Link>
-              );
-            })}
-          </nav>
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Homepage
+          </Link>
         </div>
       </header>
 
