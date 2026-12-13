@@ -239,7 +239,7 @@ function buildContinuousSpiralPath(
   return pts.join(" ");
 }
 
-const SPIRAL_PATH = buildContinuousSpiralPath(194, 180, 3.35, 110, 200);
+const SPIRAL_PATH = buildContinuousSpiralPath(180, 180, 3.75, 130, 240);
 
 function AquaSpiralDisc() {
   return (
@@ -300,23 +300,7 @@ function AquaSpiralDisc() {
         {/* Subtle inner rim */}
         <circle cx="180" cy="180" r="161" fill="none" stroke="#ffffff" strokeOpacity="0.9" strokeWidth="1.5" />
 
-        {/* Classic serif label on left side of disc (like "Mac OS X") */}
-        <text
-          x="48"
-          y="186"
-          textAnchor="middle"
-          fill="#1b222c"
-          style={{
-            fontFamily: "'EB Garamond', Georgia, serif",
-            fontSize: "23px",
-            letterSpacing: "-0.02em",
-            fontWeight: 500,
-          }}
-        >
-          Folio
-        </text>
-
-        {/* Continuous Glossy Aqua Blue Spiral in place of the X */}
+        {/* Continuous Glossy Aqua Blue Spiral fully enclosed inside the disc */}
         <g filter="url(#spiralShadow)">
           {/* Outer dark Aqua outline */}
           <path
