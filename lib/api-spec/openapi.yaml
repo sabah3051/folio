@@ -20,6 +20,8 @@ tags:
     description: Application caseworker tasks, deadlines, and action plans
   - name: counselor
     description: AI college counselor chat sessions
+  - name: insights
+    description: Resume, transcript, and opportunity insights for undergraduate and graduate applicants
 paths:
   /healthz:
     get:
@@ -480,6 +482,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  /insights/analyze:
+    post:
+      operationId: analyzeApplicantInsights
+      tags: [insights]
+      summary: Analyze uploaded resume, transcript, and search query for undergraduate or graduate applicants
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicantInsightsInput"
+      responses:
+        "200":
+          description: Personalized insights across scholarships, programs, internships, fellowships, test prep, casework, and essays
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicantInsightsResult"
 
 components:
   schemas:
@@ -1023,3 +1044,76 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CounselorSession"
+
+    ApplicantInsightsInput:
+      type: object
+      required:
+        - applicantLevel
+      properties:
+        applicantLevel:
+          type: string
+          enum: [undergraduate, graduate]
+        query:
+          type: string
+        resumeFileName:
+          type: ["string", "null"]
+        resumeText:
+          type: ["string", "null"]
+        resumeBase64:
+          type: ["string", "null"]
+        transcriptFileName:
+          type: ["string", "null"]
+        transcriptText:
+          type: ["string", "null"]
+        transcriptBase64:
+          type: ["string", "null"]
+
+    InsightRecommendation:
+      type: object
+      required:
+        - name
+        - fitReason
+        - nextStep
+      properties:
+        name:
+          type: string
+        fitReason:
+          type: string
+        nextStep:
+          type: string
+
+    CategoryInsight:
+      type: object
+      required:
+        - serviceId
+        - categoryLabel
+        - matchSummary
+        - recommendations
+      properties:
+        serviceId:
+          type: string
+        categoryLabel:
+          type: string
+        matchSummary:
+          type: string
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/InsightRecommendation"
+
+    ApplicantInsightsResult:
+      type: object
+      required:
+        - applicantLevel
+        - profileSummary
+        - categories
+      properties:
+        applicantLevel:
+          type: string
+          enum: [undergraduate, graduate]
+        profileSummary:
+          type: string
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryInsight"

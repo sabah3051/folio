@@ -5,6 +5,7 @@ import profileRouter from "./profile";
 import essaysRouter from "./essays";
 import caseTasksRouter from "./case-tasks";
 import counselorRouter from "./counselor";
+import insightsRouter from "./insights";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(profileRouter);
 router.use(essaysRouter);
 router.use(caseTasksRouter);
 router.use(counselorRouter);
+router.use(insightsRouter);
 
 export default router;

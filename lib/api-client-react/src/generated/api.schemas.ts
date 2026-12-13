@@ -410,6 +410,58 @@ export interface DashboardSummary {
   recentSessions: CounselorSession[];
 }
 
+export type ApplicantInsightsInputApplicantLevel = typeof ApplicantInsightsInputApplicantLevel[keyof typeof ApplicantInsightsInputApplicantLevel];
+
+
+export const ApplicantInsightsInputApplicantLevel = {
+  undergraduate: 'undergraduate',
+  graduate: 'graduate',
+} as const;
+
+export interface ApplicantInsightsInput {
+  applicantLevel: ApplicantInsightsInputApplicantLevel;
+  query?: string;
+  /** @nullable */
+  resumeFileName?: string | null;
+  /** @nullable */
+  resumeText?: string | null;
+  /** @nullable */
+  resumeBase64?: string | null;
+  /** @nullable */
+  transcriptFileName?: string | null;
+  /** @nullable */
+  transcriptText?: string | null;
+  /** @nullable */
+  transcriptBase64?: string | null;
+}
+
+export interface InsightRecommendation {
+  name: string;
+  fitReason: string;
+  nextStep: string;
+}
+
+export interface CategoryInsight {
+  serviceId: string;
+  categoryLabel: string;
+  matchSummary: string;
+  recommendations: InsightRecommendation[];
+}
+
+export type ApplicantInsightsResultApplicantLevel = typeof ApplicantInsightsResultApplicantLevel[keyof typeof ApplicantInsightsResultApplicantLevel];
+
+
+export const ApplicantInsightsResultApplicantLevel = {
+  undergraduate: 'undergraduate',
+  graduate: 'graduate',
+} as const;
+
+export interface ApplicantInsightsResult {
+  applicantLevel: ApplicantInsightsResultApplicantLevel;
+  profileSummary: string;
+  categories: CategoryInsight[];
+}
+
 export type ListEssaysParams = {
   status?: ListEssaysStatus;
   essayType?: ListEssaysEssayType;

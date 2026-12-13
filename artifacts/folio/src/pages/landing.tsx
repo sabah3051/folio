@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -15,197 +15,269 @@ import {
   MessagesSquare,
   Plus,
   X,
+  Search,
+  Upload,
+  FileText,
+  Sparkles,
+  Loader2,
 } from "lucide-react";
 import {
   useGetDashboardSummary,
   useCreateCounselorSession,
   useCreateCaseTask,
+  useAnalyzeApplicantInsights,
   getListCounselorSessionsQueryKey,
   getListCaseTasksQueryKey,
   getGetDashboardSummaryQueryKey,
+  type ApplicantInsightsResult,
+  type CategoryInsight,
 } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
+
+type ApplicantLevel = "undergraduate" | "graduate";
+
+interface UploadedDoc {
+  fileName: string;
+  text: string | null;
+  base64: string | null;
+}
 
 interface ServiceItem {
   id: string;
   label: string;
   shortLabel: string;
   side: "left" | "right";
-  offsetClass: string;
   orbGradient: string;
   orbShadow: string;
   icon: typeof Award;
   persona: "counselor" | "caseworker" | "essayist";
   taskCategory: "essay" | "financial_aid" | "recommendations" | "testing" | "deadline" | "campus_fit";
-  summary: string;
-  highlights: { name: string; detail: string }[];
-  defaultTaskTitle: string;
+  summaryUndergrad: string;
+  summaryGrad: string;
+  highlightsUndergrad: { name: string; detail: string }[];
+  highlightsGrad: { name: string; detail: string }[];
+  defaultTaskTitleUndergrad: string;
+  defaultTaskTitleGrad: string;
   directRoute?: string;
   directRouteLabel?: string;
 }
 
 const SERVICES: ServiceItem[] = [
-  // Left arc (top to bottom)
   {
     id: "scholarships",
     label: "Scholarships",
     shortLabel: "Scholarships",
     side: "left",
-    offsetClass: "lg:translate-x-10",
     orbGradient: "radial-gradient(circle at 32% 28%, #ffe999 0%, #f0ad1c 48%, #b86800 100%)",
     orbShadow: "0 10px 22px -6px rgba(184, 104, 0, 0.55)",
     icon: Award,
     persona: "caseworker",
     taskCategory: "financial_aid",
-    summary:
-      "Find merit, need-based, first-generation, and community scholarships that match your background and intended major.",
-    highlights: [
+    summaryUndergrad:
+      "Find merit, need-based, first-generation, and community scholarships for undergraduate study.",
+    summaryGrad:
+      "Discover tuition scholarships, departmental grants, and external funding for Master's, PhD, JD, MD, and MBA programs.",
+    highlightsUndergrad: [
       { name: "QuestBridge National College Match", detail: "Full four-year scholarships for high-achieving, low-income seniors." },
       { name: "The Gates Scholarship", detail: "Last-dollar scholarship covering full cost of attendance for Pell-eligible students." },
       { name: "Jack Kent Cooke College Scholarship", detail: "Up to $55,000 per year plus personalized academic advising." },
     ],
-    defaultTaskTitle: "Shortlist 5 target scholarships and note deadlines",
+    highlightsGrad: [
+      { name: "Jack Kent Cooke Graduate Scholarship", detail: "Substantial multi-year funding for high-achieving graduate applicants." },
+      { name: "AAUW Selected Professions & International Fellowships", detail: "Graduate tuition funding for underrepresented fields and international scholars." },
+      { name: "Institutional Assistantships (RA / TA / GA)", detail: "Tuition remission plus living stipends directly through target departments." },
+    ],
+    defaultTaskTitleUndergrad: "Shortlist 5 undergraduate scholarships and note deadlines",
+    defaultTaskTitleGrad: "Shortlist 5 graduate scholarships and departmental funding deadlines",
   },
   {
     id: "programs",
     label: "Programs",
     shortLabel: "Programs",
     side: "left",
-    offsetClass: "lg:-translate-x-5",
     orbGradient: "radial-gradient(circle at 32% 28%, #9be3ff 0%, #2492e8 50%, #0d4fa6 100%)",
     orbShadow: "0 10px 22px -6px rgba(13, 79, 166, 0.52)",
     icon: GraduationCap,
     persona: "counselor",
     taskCategory: "campus_fit",
-    summary:
+    summaryUndergrad:
       "Explore free summer enrichment, bridge programs, pre-college academies, and college-access cohorts.",
-    highlights: [
+    summaryGrad:
+      "Identify post-baccalaureate bridges, pre-doctoral research cohorts, and funded graduate visit programs.",
+    highlightsUndergrad: [
       { name: "LEDA Scholars Program", detail: "Free summer institute at Princeton with year-round college guidance." },
       { name: "MITES Summer & Semester", detail: "Tuition-free STEM immersion programs hosted by MIT." },
       { name: "Telluride Association Summer Seminar", detail: "Free six-week humanities and critical-thinking seminar." },
     ],
-    defaultTaskTitle: "Research 3 summer or bridge programs aligned with intended major",
+    highlightsGrad: [
+      { name: "NSF REU & Post-Bacc Research Bridges", detail: "Funded research placements that strengthen PhD and Master's applications." },
+      { name: "McNair Scholars & Leadership Alliance", detail: "Mentored graduate preparation for first-generation and underrepresented scholars." },
+      { name: "Funded Graduate Preview Weekends", detail: "All-expenses-paid campus visits and application fee waivers at research universities." },
+    ],
+    defaultTaskTitleUndergrad: "Research 3 summer or bridge programs aligned with intended major",
+    defaultTaskTitleGrad: "Shortlist 3 post-bacc or graduate preview programs with fee waivers",
   },
   {
     id: "internships",
     label: "Internships",
     shortLabel: "Internships",
     side: "left",
-    offsetClass: "lg:-translate-x-5",
     orbGradient: "radial-gradient(circle at 32% 28%, #9ef7d4 0%, #1cb383 50%, #0b6b4c 100%)",
     orbShadow: "0 10px 22px -6px rgba(11, 107, 76, 0.5)",
     icon: Briefcase,
     persona: "counselor",
     taskCategory: "campus_fit",
-    summary:
+    summaryUndergrad:
       "Discover paid high school and early-college internships in research labs, civic offices, clinics, and studios.",
-    highlights: [
+    summaryGrad:
+      "Target paid graduate research internships, policy placements, clinical rotations, and industry R&D roles.",
+    highlightsUndergrad: [
       { name: "Bank of America Student Leaders", detail: "Paid 8-week nonprofit internship plus national leadership summit." },
       { name: "NASA OSTEM High School Internships", detail: "Paid research and engineering placements across NASA centers." },
       { name: "Local Municipal & Lab Placements", detail: "City council, public health, and university lab outreach templates." },
     ],
-    defaultTaskTitle: "Prepare resume and apply to 2 summer internships",
+    highlightsGrad: [
+      { name: "National Labs & DOE SULI / Graduate Internships", detail: "Paid research appointments at national laboratories and federal institutes." },
+      { name: "Think Tank & Policy Research Internships", detail: "Paid policy analyst placements at Brookings, Urban Institute, and UN agencies." },
+      { name: "Industry R&D & Clinical Fellowships", detail: "Summer research roles that directly reinforce your Statement of Purpose." },
+    ],
+    defaultTaskTitleUndergrad: "Prepare resume and apply to 2 summer internships",
+    defaultTaskTitleGrad: "Tailor CV and apply to 2 graduate research or policy internships",
   },
   {
     id: "fellowships",
     label: "Fellowships",
     shortLabel: "Fellowships",
     side: "left",
-    offsetClass: "lg:translate-x-10",
     orbGradient: "radial-gradient(circle at 32% 28%, #d4b8ff 0%, #7d4ee8 50%, #421d9e 100%)",
     orbShadow: "0 10px 22px -6px rgba(66, 29, 158, 0.52)",
     icon: Compass,
     persona: "counselor",
     taskCategory: "deadline",
-    summary:
+    summaryUndergrad:
       "Target leadership, civic, and research fellowships with mentorship, stipends, and cohort communities.",
-    highlights: [
+    summaryGrad:
+      "Pursue national and international graduate fellowships covering full tuition, stipends, and global research.",
+    highlightsUndergrad: [
       { name: "Posse Foundation Leadership Fellowship", detail: "Full-tuition leadership scholarship with cohort support." },
       { name: "Civics Unplugged Fellowship", detail: "Civic innovation fellowship and micro-grants for student builders." },
       { name: "Rise Global Fellowship", detail: "Lifetime benefits including tuition support and mentorship for ages 15–17." },
     ],
-    defaultTaskTitle: "Review fellowship eligibility and recommendation requirements",
+    highlightsGrad: [
+      { name: "NSF Graduate Research Fellowship (GRFP)", detail: "Three years of $37,000 stipend + cost-of-education allowance for STEM & social sciences." },
+      { name: "Paul & Daisy Soros Fellowships for New Americans", detail: "Up to $90,000 for immigrants and children of immigrants pursuing any graduate degree." },
+      { name: "Knight-Hennessy, Fulbright & Truman Fellowships", detail: "Premier funded graduate leadership and international study fellowships." },
+    ],
+    defaultTaskTitleUndergrad: "Review undergraduate fellowship eligibility and recommendation timelines",
+    defaultTaskTitleGrad: "Map out NSF GRFP, Soros, and Fulbright fellowship deadlines",
   },
-  // Right arc (top to bottom)
   {
     id: "test-prep",
     label: "Test Preparation Programs",
     shortLabel: "Test Prep",
     side: "right",
-    offsetClass: "lg:-translate-x-10",
     orbGradient: "radial-gradient(circle at 32% 28%, #a6d8ff 0%, #2a7be0 50%, #103e8a 100%)",
     orbShadow: "0 10px 22px -6px rgba(16, 62, 138, 0.52)",
     icon: BookOpenCheck,
     persona: "caseworker",
     taskCategory: "testing",
-    summary:
+    summaryUndergrad:
       "Access 100% free SAT, ACT, AP, and TOEFL/Duolingo English Test preparation, tutoring, and fee waivers.",
-    highlights: [
+    summaryGrad:
+      "Access free GRE, GMAT, LSAT, MCAT, and TOEFL preparation programs, official fee waivers, and study plans.",
+    highlightsUndergrad: [
       { name: "Official SAT Prep on Khan Academy", detail: "Free personalized practice linked to College Board Bluebook exams." },
       { name: "Schoolhouse.world Free Tutoring", detail: "Live small-group SAT and AP bootcamps led by certified peer tutors." },
       { name: "SAT / ACT Fee Waivers", detail: "Covers up to two tests plus free score sends and application waivers." },
     ],
-    defaultTaskTitle: "Set up free Khan Academy & Schoolhouse test prep schedule",
+    highlightsGrad: [
+      { name: "Khan Academy MCAT & LSAC LawHub Free Prep", detail: "Official free full-length practice exams and video lessons for MCAT and LSAT." },
+      { name: "ETS GRE Fee Reduction & AAMC / LSAC Waivers", detail: "50%–100% fee waivers for GRE, MCAT, LSAT, and graduate application fees." },
+      { name: "Free GRE / GMAT Study Cohorts", detail: "Structured 8-week quantitative and verbal prep plans using official ETS/GMAC sets." },
+    ],
+    defaultTaskTitleUndergrad: "Set up free Khan Academy & Schoolhouse SAT/ACT prep schedule",
+    defaultTaskTitleGrad: "Apply for GRE/LSAT/MCAT fee waiver and set up free prep plan",
   },
   {
     id: "refugee-casework",
     label: "Refugee Asylum Casework Services",
     shortLabel: "Refugee Casework",
     side: "right",
-    offsetClass: "lg:translate-x-5",
     orbGradient: "radial-gradient(circle at 32% 28%, #ffc0c8 0%, #e04c63 50%, #94192e 100%)",
     orbShadow: "0 10px 22px -6px rgba(148, 25, 46, 0.5)",
     icon: ShieldCheck,
     persona: "caseworker",
     taskCategory: "financial_aid",
-    summary:
+    summaryUndergrad:
       "Dedicated casework guidance for refugee and asylum-seeking students navigating credential evaluation, residency, aid, and documentation.",
-    highlights: [
+    summaryGrad:
+      "Specialized graduate admissions casework for refugees and asylees: foreign degree verification, WES Gateway, assistantships, and fee waivers.",
+    highlightsUndergrad: [
       { name: "FAFSA Eligible Noncitizen Guidance", detail: "Step-by-step verification for refugees, asylees, and humanitarian parolees." },
       { name: "Credential & Transcript Support", detail: "Navigating missing high school transcripts and free WES Gateway evaluations." },
       { name: "Resettlement & Higher-Ed Partners", detail: "Connect with IRC, HIAS, USAHello, and campus sanctuary advisors." },
     ],
-    defaultTaskTitle: "Gather refugee/asylee aid documentation & transcript evaluation plan",
+    highlightsGrad: [
+      { name: "WES Gateway & Foreign Degree Equivalency", detail: "Alternative credential evaluation when original university transcripts are inaccessible." },
+      { name: "Graduate Application & English Test Waivers", detail: "Requesting humanitarian fee waivers for graduate portals and TOEFL/IELTS." },
+      { name: "Refugee Scholar Networks", detail: "Connect with IIE Scholar Rescue, Presidents' Alliance, and campus resettlement advisors." },
+    ],
+    defaultTaskTitleUndergrad: "Gather refugee/asylee aid documentation & transcript evaluation plan",
+    defaultTaskTitleGrad: "Prepare WES Gateway evaluation and graduate humanitarian fee waivers",
   },
   {
     id: "immigrant-casework",
     label: "Immigrant Casework Services",
     shortLabel: "Immigrant Casework",
     side: "right",
-    offsetClass: "lg:translate-x-5",
     orbGradient: "radial-gradient(circle at 32% 28%, #a6f2b4 0%, #2fb852 50%, #126e2c 100%)",
     orbShadow: "0 10px 22px -6px rgba(18, 110, 44, 0.5)",
     icon: Globe2,
     persona: "caseworker",
     taskCategory: "financial_aid",
-    summary:
+    summaryUndergrad:
       "Practical admissions and financial-aid casework for first-generation, mixed-status, DACA, TPS, and immigrant families.",
-    highlights: [
-      { name: "State Aid & In-State Tuition Maps", detail: "Check state-level aid (e.g., CADAA, NYS DREAM, TASFA) and institutional policies." },
+    summaryGrad:
+      "Graduate funding, fellowship eligibility, and status-inclusive institutional support for DACA, TPS, first-gen, and immigrant applicants.",
+    highlightsUndergrad: [
+      { name: "State Aid & In-State Tuition Maps", detail: "Check state-level aid (CADAA, NYS DREAM, TASFA) and institutional policies." },
       { name: "TheDream.US & Immigrants Rising", detail: "Scholarships and college-access guides open regardless of immigration status." },
       { name: "Family Financial Aid Translation", detail: "Plain-language checklists for CSS Profile, tax forms, and fee waivers." },
     ],
-    defaultTaskTitle: "Verify state financial aid & institutional scholarship eligibility",
+    highlightsGrad: [
+      { name: "Status-Inclusive Graduate Fellowships", detail: "Curated list of fellowships (Soros, institutional grants) open to DACA and immigrant scholars." },
+      { name: "Immigrants Rising Graduate Guide", detail: "Funding graduate school without federal loans via fellowships, stipends, and grants." },
+      { name: "Mixed-Status & International Tax / Aid Checklists", detail: "Navigating institutional aid forms, I-20 / F-1 sponsorship, and fee waivers." },
+    ],
+    defaultTaskTitleUndergrad: "Verify state financial aid & institutional scholarship eligibility",
+    defaultTaskTitleGrad: "Audit status-inclusive graduate fellowships and institutional funding",
   },
   {
     id: "essay-assistant",
     label: "Essay Assistant",
     shortLabel: "Essay Assistant",
     side: "right",
-    offsetClass: "lg:-translate-x-10",
     orbGradient: "radial-gradient(circle at 32% 28%, #99d6ff 0%, #1485e6 48%, #07468c 100%)",
     orbShadow: "0 10px 22px -6px rgba(7, 70, 140, 0.55)",
     icon: PenTool,
     persona: "essayist",
     taskCategory: "essay",
-    summary:
-      "Brainstorm authentic angles, draft personal statements and supplements, and receive structured AI essayist rubric reviews.",
-    highlights: [
+    summaryUndergrad:
+      "Brainstorm authentic angles, draft Common App personal statements and supplements, and receive structured AI essayist rubric reviews.",
+    summaryGrad:
+      "Craft compelling Statements of Purpose, Personal History Statements, and fellowship essays with AI rubric critiques and line-level edits.",
+    highlightsUndergrad: [
       { name: "Personal Statement Studio", detail: "Focused writing desk with Common App prompts, word-limit tracking, and auto-save." },
       { name: "Rubric & Line-Level Critique", detail: "Honest feedback on voice, narrative arc, specificity, and admissions impact." },
       { name: "Narrative Hook Brainstorming", detail: "Generate three distinct story angles grounded in your real experiences." },
     ],
-    defaultTaskTitle: "Draft and review Common App Personal Statement in Essay Studio",
+    highlightsGrad: [
+      { name: "Statement of Purpose & Personal History Studio", detail: "Align your research trajectory, faculty fit, and personal motivation." },
+      { name: "Fellowship & Research Proposal Critique", detail: "Rubric scoring on intellectual clarity, specificity, and scholarly voice." },
+      { name: "Angle & Narrative Arc Brainstorming", detail: "Connect your resume and transcript highlights into a cohesive graduate narrative." },
+    ],
+    defaultTaskTitleUndergrad: "Draft and review Common App Personal Statement in Essay Studio",
+    defaultTaskTitleGrad: "Draft and review Graduate Statement of Purpose in Essay Studio",
     directRoute: "/essays",
     directRouteLabel: "Open Essay Studio",
   },
@@ -245,7 +317,6 @@ function buildContinuousSpiralPath(
     if (y > maxY) maxY = y;
   }
 
-  // Shift so the spiral's bounding box is optically centered at (cx, cy)
   const offsetX = cx - (minX + maxX) / 2;
   const offsetY = cy - (minY + maxY) / 2;
 
@@ -262,23 +333,20 @@ const SPIRAL_PATH = buildContinuousSpiralPath(180, 180, 3.35, 148, 300);
 function AquaSpiralDisc() {
   return (
     <div className="relative mx-auto flex items-center justify-center select-none">
-      {/* Soft ground shadow under disc */}
       <div
         className="pointer-events-none absolute -bottom-3 h-8 w-56 rounded-full blur-xl"
         style={{ background: "rgba(30, 50, 75, 0.22)" }}
       />
 
-      {/* Main glossy silver CD/disc */}
       <svg
         viewBox="0 0 360 360"
-        className="h-[240px] w-[240px] sm:h-[280px] sm:w-[280px] md:h-[296px] md:w-[296px] drop-shadow-[0_12px_20px_rgba(20,35,55,0.22)]"
+        className="h-[230px] w-[230px] sm:h-[268px] sm:w-[268px] md:h-[288px] md:w-[288px] drop-shadow-[0_12px_20px_rgba(20,35,55,0.22)]"
         aria-label="Folio Spiral Disc"
       >
         <defs>
           <clipPath id="discInnerClip">
             <circle cx="180" cy="180" r="159" />
           </clipPath>
-          {/* Silver CD surface */}
           <radialGradient id="discSurface" cx="42%" cy="32%" r="68%">
             <stop offset="0%" stopColor="#ffffff" />
             <stop offset="55%" stopColor="#f5f7fa" />
@@ -286,44 +354,33 @@ function AquaSpiralDisc() {
             <stop offset="96%" stopColor="#cfd6e0" />
             <stop offset="100%" stopColor="#9aa5b4" />
           </radialGradient>
-
-          {/* Subtle iridescent CD sheen */}
           <linearGradient id="discSheen" x1="15%" y1="10%" x2="85%" y2="90%">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
             <stop offset="35%" stopColor="#d6ecff" stopOpacity="0.18" />
             <stop offset="65%" stopColor="#ffffff" stopOpacity="0.05" />
             <stop offset="100%" stopColor="#c5d4e8" stopOpacity="0.35" />
           </linearGradient>
-
-          {/* Iconic 2001 Aqua Blue gradient for the Spiral */}
           <linearGradient id="aquaSpiralMain" x1="20%" y1="0%" x2="80%" y2="100%">
             <stop offset="0%" stopColor="#6ed4ff" />
             <stop offset="32%" stopColor="#1b8ef2" />
             <stop offset="68%" stopColor="#0859c6" />
             <stop offset="100%" stopColor="#043885" />
           </linearGradient>
-
-          {/* Glossy specular highlight along the Spiral */}
           <linearGradient id="aquaSpiralGloss" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
             <stop offset="45%" stopColor="#b8ebff" stopOpacity="0.55" />
             <stop offset="100%" stopColor="#3ba8ff" stopOpacity="0.0" />
           </linearGradient>
-
           <filter id="spiralShadow" x="-15%" y="-15%" width="130%" height="130%">
             <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#053273" floodOpacity="0.36" />
           </filter>
         </defs>
 
-        {/* Outer disc circle */}
         <circle cx="180" cy="180" r="168" fill="url(#discSurface)" stroke="#a8b2bf" strokeWidth="2.5" />
         <circle cx="180" cy="180" r="165" fill="url(#discSheen)" />
-        {/* Subtle inner rim */}
         <circle cx="180" cy="180" r="161" fill="none" stroke="#ffffff" strokeOpacity="0.9" strokeWidth="1.5" />
 
-        {/* Continuous Glossy Aqua Blue Spiral filling the disc */}
         <g clipPath="url(#discInnerClip)" filter="url(#spiralShadow)">
-          {/* Outer dark Aqua outline */}
           <path
             d={SPIRAL_PATH}
             fill="none"
@@ -332,7 +389,6 @@ function AquaSpiralDisc() {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {/* Main Aqua blue body */}
           <path
             d={SPIRAL_PATH}
             fill="none"
@@ -341,7 +397,6 @@ function AquaSpiralDisc() {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {/* Glossy upper reflection line */}
           <path
             d={SPIRAL_PATH}
             fill="none"
@@ -359,9 +414,11 @@ function AquaSpiralDisc() {
 
 function ServiceBubble({
   service,
+  hasInsight,
   onSelect,
 }: {
   service: ServiceItem;
+  hasInsight: boolean;
   onSelect: (s: ServiceItem) => void;
 }) {
   const Icon = service.icon;
@@ -371,18 +428,16 @@ function ServiceBubble({
       type="button"
       onClick={() => onSelect(service)}
       data-testid={`bubble-${service.id}`}
-      className={`group flex flex-col items-center text-center transition-transform duration-200 hover:-translate-y-1 focus:outline-none ${service.offsetClass}`}
+      className="group relative flex flex-col items-center text-center transition-transform duration-200 hover:-translate-y-1 focus:outline-none"
     >
-      {/* Glossy 2001 Aqua glass orb */}
       <span
-        className="relative flex h-[56px] w-[56px] sm:h-[60px] sm:w-[60px] items-center justify-center rounded-full transition-shadow duration-200 group-hover:scale-105"
+        className="relative flex h-[54px] w-[54px] sm:h-[58px] sm:w-[58px] items-center justify-center rounded-full transition-shadow duration-200 group-hover:scale-105"
         style={{
           background: service.orbGradient,
           boxShadow: `${service.orbShadow}, inset 0 2px 3px rgba(255,255,255,0.85), inset 0 -5px 9px rgba(0,0,0,0.28)`,
           border: "1px solid rgba(255,255,255,0.55)",
         }}
       >
-        {/* Top curved Aqua specular reflection */}
         <span
           className="pointer-events-none absolute top-[4px] h-[42%] w-[74%] rounded-full"
           style={{
@@ -390,12 +445,19 @@ function ServiceBubble({
               "linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.12) 100%)",
           }}
         />
-        {/* Bottom soft glow */}
         <span
           className="pointer-events-none absolute bottom-[4px] h-[22%] w-[52%] rounded-full blur-[2px]"
           style={{ background: "rgba(255,255,255,0.35)" }}
         />
         <Icon className="relative z-10 h-6 w-6 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]" />
+        {hasInsight && (
+          <span
+            title="Personalized insights ready"
+            className="absolute -right-1 -top-1 z-20 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-[#1580e6] shadow"
+          >
+            <Sparkles className="h-2.5 w-2.5 text-white" />
+          </span>
+        )}
       </span>
 
       <span className="mt-1.5 max-w-[152px] text-[12px] font-medium leading-tight text-[#232933] group-hover:text-[#0c5ec2] transition-colors">
@@ -405,18 +467,42 @@ function ServiceBubble({
   );
 }
 
+async function readUploadedFile(file: File): Promise<UploadedDoc> {
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".txt") || lower.endsWith(".md") || lower.endsWith(".csv")) {
+    const text = await file.text();
+    return { fileName: file.name, text, base64: null };
+  }
+  const base64 = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.readAsDataURL(file);
+  });
+  return { fileName: file.name, text: null, base64 };
+}
+
 export default function Landing() {
   const [, setLocation] = useLocation();
+  const [applicantLevel, setApplicantLevel] = useState<ApplicantLevel>("undergraduate");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [resumeDoc, setResumeDoc] = useState<UploadedDoc | null>(null);
+  const [transcriptDoc, setTranscriptDoc] = useState<UploadedDoc | null>(null);
+  const [insights, setInsights] = useState<ApplicantInsightsResult | null>(null);
+  const [showInsightsModal, setShowInsightsModal] = useState(false);
+  const [selectedInsightTab, setSelectedInsightTab] = useState<string>("scholarships");
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
+
+  const resumeInputRef = useRef<HTMLInputElement | null>(null);
+  const transcriptInputRef = useRef<HTMLInputElement | null>(null);
+
   const { toast } = useToast();
   const qc = useQueryClient();
 
   const { data: summary } = useGetDashboardSummary();
   const createSession = useCreateCounselorSession();
   const createTask = useCreateCaseTask();
-
-  const leftServices = SERVICES.filter((s) => s.side === "left");
-  const rightServices = SERVICES.filter((s) => s.side === "right");
+  const analyzeInsights = useAnalyzeApplicantInsights();
 
   const todayFormatted = new Intl.DateTimeFormat("en-US", {
     month: "long",
@@ -426,11 +512,82 @@ export default function Landing() {
     minute: "2-digit",
   }).format(new Date());
 
+  const handleFileChange = async (
+    kind: "resume" | "transcript",
+    file: File | undefined,
+  ) => {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please upload a file smaller than 10 MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+    try {
+      const doc = await readUploadedFile(file);
+      if (kind === "resume") {
+        setResumeDoc(doc);
+      } else {
+        setTranscriptDoc(doc);
+      }
+      toast({
+        title: kind === "resume" ? "Resume attached" : "Transcript attached",
+        description: `${file.name} is ready for insights analysis.`,
+      });
+    } catch {
+      toast({
+        title: "Could not read file",
+        description: "Please try another PDF or text file.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleAnalyze = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    analyzeInsights.mutate(
+      {
+        data: {
+          applicantLevel,
+          query: searchQuery.trim(),
+          resumeFileName: resumeDoc?.fileName ?? null,
+          resumeText: resumeDoc?.text ?? null,
+          resumeBase64: resumeDoc?.base64 ?? null,
+          transcriptFileName: transcriptDoc?.fileName ?? null,
+          transcriptText: transcriptDoc?.text ?? null,
+          transcriptBase64: transcriptDoc?.base64 ?? null,
+        },
+      },
+      {
+        onSuccess: (result) => {
+          setInsights(result);
+          if (result.categories.length > 0) {
+            setSelectedInsightTab(result.categories[0].serviceId);
+          }
+          setShowInsightsModal(true);
+        },
+        onError: () => {
+          toast({
+            title: "Analysis failed",
+            description: "Could not generate insights right now. Please try again.",
+            variant: "destructive",
+          });
+        },
+      },
+    );
+  };
+
+  const getInsightForService = (serviceId: string): CategoryInsight | undefined =>
+    insights?.categories.find((c) => c.serviceId === serviceId);
+
   const handleStartSession = (service: ServiceItem) => {
+    const levelLabel = applicantLevel === "graduate" ? "Graduate" : "Undergraduate";
     createSession.mutate(
       {
         data: {
-          title: service.label,
+          title: `${levelLabel} — ${service.label}`,
           persona: service.persona,
         },
       },
@@ -443,6 +600,7 @@ export default function Landing() {
             description: `Opened a ${service.persona} thread for ${service.label}.`,
           });
           setActiveService(null);
+          setShowInsightsModal(false);
           setLocation("/counselor");
         },
         onError: () => {
@@ -456,13 +614,17 @@ export default function Landing() {
     );
   };
 
-  const handleAddTask = (service: ServiceItem) => {
+  const handleAddTask = (
+    title: string,
+    description: string,
+    category: ServiceItem["taskCategory"],
+  ) => {
     createTask.mutate(
       {
         data: {
-          title: service.defaultTaskTitle,
-          description: service.summary,
-          category: service.taskCategory,
+          title,
+          description,
+          category,
           priority: "medium",
           status: "todo",
         },
@@ -473,7 +635,7 @@ export default function Landing() {
           qc.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
           toast({
             title: "Added to Caseworker Checklist",
-            description: service.defaultTaskTitle,
+            description: title,
           });
         },
         onError: () => {
@@ -487,21 +649,23 @@ export default function Landing() {
     );
   };
 
+  const activeCategoryInsight = insights?.categories.find(
+    (c) => c.serviceId === selectedInsightTab,
+  );
+
   return (
     <div className="min-h-[100dvh] bg-white text-[#1c2129] flex flex-col">
       {/* Classic 2001 Apple Aqua Tabbed Header */}
-      <header className="w-full pt-2.5 border-b border-[#b3bcc8]">
+      <header className="w-full pt-2">
         <div className="mx-auto max-w-[960px] px-3">
-          {/* Top Metallic Rounded Tabs */}
           <nav
             aria-label="Primary navigation"
             className="grid grid-cols-3 sm:grid-cols-6 gap-[2px]"
           >
-            {/* Brand Spiral Tab */}
             <Link
               href="/"
               data-testid="tab-home"
-              className="flex h-[34px] items-center justify-center rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2 transition"
+              className="flex h-[32px] items-center justify-center rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2 transition"
               style={{
                 background:
                   "linear-gradient(180deg, #ffffff 0%, #eef2f7 48%, #d7dfe9 52%, #e8edf4 100%)",
@@ -531,7 +695,7 @@ export default function Landing() {
                 key={tab.href}
                 href={tab.href}
                 data-testid={`tab-${tab.label.toLowerCase().replace(/\s+/g, "-")}`}
-                className="flex h-[34px] items-center justify-center rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2 text-[12.5px] font-medium text-[#2c3440] hover:text-[#0b5ec4] transition"
+                className="flex h-[32px] items-center justify-center rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2 text-[12.5px] font-medium text-[#2c3440] hover:text-[#0b5ec4] transition"
                 style={{
                   background:
                     "linear-gradient(180deg, #fcfdff 0%, #e7ecf2 48%, #cfd7e2 52%, #dfe5ee 100%)",
@@ -543,13 +707,214 @@ export default function Landing() {
             ))}
           </nav>
         </div>
+
+        {/* Aqua Search + Resume & Transcript Upload Bar (Undergrad & Graduate) */}
+        <div
+          className="w-full border-y border-[#9ea7b3]"
+          style={{
+            background:
+              "linear-gradient(180deg, #f5f8fc 0%, #e0e6f0 55%, #d2dae6 100%)",
+            boxShadow: "0 2px 5px rgba(0,0,0,0.08)",
+          }}
+        >
+          <form
+            onSubmit={handleAnalyze}
+            className="mx-auto flex max-w-[980px] flex-wrap items-center justify-center gap-2 px-3 py-1.5"
+          >
+            {/* Undergrad / Graduate Segmented Pill */}
+            <div
+              className="inline-flex rounded-full border border-[#96a3b3] p-[2px] text-[11px] font-semibold"
+              style={{
+                background: "linear-gradient(180deg, #d7dfe9 0%, #eef2f7 100%)",
+              }}
+              role="group"
+              aria-label="Applicant level"
+            >
+              <button
+                type="button"
+                data-testid="toggle-undergraduate"
+                onClick={() => setApplicantLevel("undergraduate")}
+                className={`rounded-full px-2.5 py-0.5 transition ${
+                  applicantLevel === "undergraduate"
+                    ? "text-white shadow-sm"
+                    : "text-[#384352] hover:text-[#0c5ec2]"
+                }`}
+                style={
+                  applicantLevel === "undergraduate"
+                    ? {
+                        background:
+                          "linear-gradient(180deg, #52b7ff 0%, #157be6 55%, #0d62c9 100%)",
+                      }
+                    : undefined
+                }
+              >
+                Undergrad
+              </button>
+              <button
+                type="button"
+                data-testid="toggle-graduate"
+                onClick={() => setApplicantLevel("graduate")}
+                className={`rounded-full px-2.5 py-0.5 transition ${
+                  applicantLevel === "graduate"
+                    ? "text-white shadow-sm"
+                    : "text-[#384352] hover:text-[#0c5ec2]"
+                }`}
+                style={
+                  applicantLevel === "graduate"
+                    ? {
+                        background:
+                          "linear-gradient(180deg, #52b7ff 0%, #157be6 55%, #0d62c9 100%)",
+                      }
+                    : undefined
+                }
+              >
+                Graduate
+              </button>
+            </div>
+
+            {/* Classic Aqua Pill Search Input */}
+            <div className="relative flex-1 min-w-[200px] max-w-[340px]">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748b]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                data-testid="input-insights-search"
+                placeholder={
+                  applicantLevel === "graduate"
+                    ? "Search grad fellowships, funding, GRE/LSAT/MCAT..."
+                    : "Search scholarships, programs, internships, test prep..."
+                }
+                className="h-[28px] w-full rounded-full border border-[#8f9cae] bg-white pl-8 pr-3 text-[12px] text-[#1c2129] placeholder:text-[#7c8796] focus:border-[#157be6] focus:outline-none"
+                style={{
+                  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.12)",
+                }}
+              />
+            </div>
+
+            {/* Hidden File Inputs */}
+            <input
+              ref={resumeInputRef}
+              type="file"
+              accept=".pdf,.txt,.md,.doc,.docx"
+              className="hidden"
+              onChange={(e) => {
+                handleFileChange("resume", e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={transcriptInputRef}
+              type="file"
+              accept=".pdf,.txt,.md,.csv"
+              className="hidden"
+              onChange={(e) => {
+                handleFileChange("transcript", e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+
+            {/* Resume Upload Pill */}
+            {resumeDoc ? (
+              <span className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#157be6]/40 bg-[#e8f4ff] px-2.5 text-[11.5px] font-medium text-[#0c56b0]">
+                <FileText className="h-3 w-3 shrink-0" />
+                <span className="max-w-[96px] truncate">{resumeDoc.fileName}</span>
+                <button
+                  type="button"
+                  onClick={() => setResumeDoc(null)}
+                  aria-label="Remove resume"
+                  className="ml-0.5 hover:text-[#94192e]"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                data-testid="button-upload-resume"
+                onClick={() => resumeInputRef.current?.click()}
+                className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#96a3b3] px-2.5 text-[11.5px] font-medium text-[#2c3440] hover:text-[#0b5ec4] transition"
+                style={{
+                  background: "linear-gradient(180deg, #ffffff 0%, #e4eaf2 100%)",
+                }}
+              >
+                <Upload className="h-3 w-3" />
+                Resume
+              </button>
+            )}
+
+            {/* Transcript Upload Pill */}
+            {transcriptDoc ? (
+              <span className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#157be6]/40 bg-[#e8f4ff] px-2.5 text-[11.5px] font-medium text-[#0c56b0]">
+                <FileText className="h-3 w-3 shrink-0" />
+                <span className="max-w-[96px] truncate">{transcriptDoc.fileName}</span>
+                <button
+                  type="button"
+                  onClick={() => setTranscriptDoc(null)}
+                  aria-label="Remove transcript"
+                  className="ml-0.5 hover:text-[#94192e]"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                data-testid="button-upload-transcript"
+                onClick={() => transcriptInputRef.current?.click()}
+                className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#96a3b3] px-2.5 text-[11.5px] font-medium text-[#2c3440] hover:text-[#0b5ec4] transition"
+                style={{
+                  background: "linear-gradient(180deg, #ffffff 0%, #e4eaf2 100%)",
+                }}
+              >
+                <Upload className="h-3 w-3" />
+                Transcript
+              </button>
+            )}
+
+            {/* Get Insights Aqua Button */}
+            <button
+              type="submit"
+              disabled={analyzeInsights.isPending}
+              data-testid="button-get-insights"
+              className="inline-flex h-[28px] items-center gap-1.5 rounded-full px-3.5 text-[11.5px] font-semibold text-white transition hover:brightness-105 disabled:opacity-65"
+              style={{
+                background:
+                  "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
+                boxShadow:
+                  "0 2px 6px rgba(13, 98, 201, 0.35), inset 0 1px 1px rgba(255,255,255,0.75)",
+              }}
+            >
+              {analyzeInsights.isPending ? (
+                <>
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Analyzing...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3 w-3" />
+                  Get Insights
+                </>
+              )}
+            </button>
+
+            {insights && !showInsightsModal && (
+              <button
+                type="button"
+                onClick={() => setShowInsightsModal(true)}
+                className="text-[11.5px] font-semibold text-[#0b5ec4] hover:underline"
+              >
+                View Results
+              </button>
+            )}
+          </form>
+        </div>
       </header>
 
       {/* Main 2001 Apple Hero Composition */}
-      <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col items-center justify-center px-4 pt-3 pb-3 sm:pt-4">
-        {/* Iconic Condensed Garamond Headline */}
+      <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col items-center justify-center px-4 pt-2 pb-2 sm:pt-3">
         <h1
-          className="text-center text-[36px] sm:text-[44px] md:text-[48px] leading-[1.02] tracking-[-0.03em] text-[#11151b] font-normal select-none"
+          className="text-center text-[34px] sm:text-[42px] md:text-[46px] leading-[1.02] tracking-[-0.03em] text-[#11151b] font-normal select-none"
           style={{
             fontFamily: "'EB Garamond', Georgia, serif",
             transform: "scaleX(0.9)",
@@ -557,19 +922,17 @@ export default function Landing() {
         >
           The center of your
           <br />
-          college journey.
+          {applicantLevel === "graduate" ? "graduate journey." : "college journey."}
         </h1>
 
-        {/* Radial Disc + 8 Service Bubbles Layout */}
         {/* Desktop: true circular orbit hugging the central disc */}
-        <div className="relative mt-2 hidden lg:flex h-[440px] w-[760px] items-center justify-center">
+        <div className="relative mt-1 hidden lg:flex h-[425px] w-[760px] items-center justify-center">
           <AquaSpiralDisc />
           {SERVICES.map((service, idx) => {
-            // 4 left arc angles, 4 right arc angles tightly orbiting the disc
             const anglesDeg = [-130, -163, 163, 130, -50, -17, 17, 50];
             const rad = (anglesDeg[idx] * Math.PI) / 180;
-            const rx = 262;
-            const ry = 202;
+            const rx = 258;
+            const ry = 195;
             const x = Math.round(Math.cos(rad) * rx);
             const y = Math.round(Math.sin(rad) * ry);
             return (
@@ -579,7 +942,8 @@ export default function Landing() {
                 style={{ marginLeft: `${x}px`, marginTop: `${y}px` }}
               >
                 <ServiceBubble
-                  service={{ ...service, offsetClass: "" }}
+                  service={service}
+                  hasInsight={Boolean(getInsightForService(service.id))}
                   onSelect={setActiveService}
                 />
               </div>
@@ -594,7 +958,8 @@ export default function Landing() {
             {SERVICES.map((service) => (
               <ServiceBubble
                 key={service.id}
-                service={{ ...service, offsetClass: "" }}
+                service={service}
+                hasInsight={Boolean(getInsightForService(service.id))}
                 onSelect={setActiveService}
               />
             ))}
@@ -604,22 +969,20 @@ export default function Landing() {
 
       {/* Classic 2001 Timestamp + Bottom Status Ticker */}
       <footer className="mx-auto w-full max-w-[960px] px-4 pb-3">
-        <div className="mb-1.5 text-right text-[11px] text-[#8a94a2]">
+        <div className="mb-1 text-right text-[11px] text-[#8a94a2]">
           {todayFormatted}
         </div>
         <div
           className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#96a4b8] px-3 py-1.5 text-[12px]"
           style={{
-            background:
-              "linear-gradient(180deg, #f6f9fc 0%, #e4ebf4 100%)",
+            background: "linear-gradient(180deg, #f6f9fc 0%, #e4ebf4 100%)",
           }}
         >
           <div className="flex items-center gap-3">
             <span
               className="rounded-[3px] px-2 py-0.5 text-[11px] font-semibold text-white"
               style={{
-                background:
-                  "linear-gradient(180deg, #7498c6 0%, #4b72a6 100%)",
+                background: "linear-gradient(180deg, #7498c6 0%, #4b72a6 100%)",
               }}
             >
               Folio Desk
@@ -627,7 +990,7 @@ export default function Landing() {
             <span className="text-[#26303d]">
               {summary
                 ? `${summary.totalEssays} essays (${summary.totalWordsWritten} words) · ${summary.completedTasks}/${summary.totalTasks} casework tasks done · Readiness ${summary.readinessScore}%`
-                : "Your personal college counselor, caseworker, and essayist workspace."}
+                : "Your personal undergraduate & graduate counselor, caseworker, and essayist."}
             </span>
           </div>
           <Link
@@ -640,28 +1003,27 @@ export default function Landing() {
         </div>
       </footer>
 
-      {/* Interactive Service Spotlight Modal */}
-      {activeService && (
+      {/* Personalized Insights Results Window */}
+      {showInsightsModal && insights && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
-          onClick={() => setActiveService(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
+          onClick={() => setShowInsightsModal(false)}
         >
           <div
-            className="relative w-full max-w-lg overflow-hidden rounded-xl border border-[#9ba8b8] bg-white shadow-2xl"
+            className="relative flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[#9ba8b8] bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Classic Aqua Window Titlebar */}
+            {/* Aqua Window Titlebar */}
             <div
               className="flex items-center justify-between border-b border-[#b7c2d0] px-4 py-2.5"
               style={{
-                background:
-                  "linear-gradient(180deg, #f8fafd 0%, #dce3ee 100%)",
+                background: "linear-gradient(180deg, #f8fafd 0%, #dce3ee 100%)",
               }}
             >
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setActiveService(null)}
+                  onClick={() => setShowInsightsModal(false)}
                   aria-label="Close"
                   className="h-3 w-3 rounded-full bg-[#ff5f56] border border-[#d63e36] hover:brightness-95"
                 />
@@ -669,68 +1031,305 @@ export default function Landing() {
                 <span className="h-3 w-3 rounded-full bg-[#27c93f] border border-[#199e2d]" />
               </div>
               <span className="text-[12.5px] font-semibold text-[#2a3340]">
-                {activeService.label}
+                {insights.applicantLevel === "graduate"
+                  ? "Graduate Applicant Insights"
+                  : "Undergraduate Applicant Insights"}
               </span>
               <button
                 type="button"
-                onClick={() => setActiveService(null)}
+                onClick={() => setShowInsightsModal(false)}
                 className="text-[#5c6775] hover:text-[#1c2129]"
-                aria-label="Close modal"
+                aria-label="Close insights"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-4">
-              <div className="flex items-start gap-3.5">
-                <span
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full"
-                  style={{
-                    background: activeService.orbGradient,
-                    boxShadow: `${activeService.orbShadow}, inset 0 2px 3px rgba(255,255,255,0.8)`,
-                  }}
-                >
-                  <activeService.icon className="h-6 w-6 text-white" />
-                </span>
-                <div>
-                  <h2
-                    className="text-2xl leading-tight text-[#141921]"
-                    style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
-                  >
-                    {activeService.label}
-                  </h2>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[#4b5563]">
-                    {activeService.summary}
-                  </p>
+            <div className="overflow-y-auto p-5 space-y-4">
+              {/* Applicant Snapshot */}
+              <div className="rounded-lg border border-[#cfe2f7] bg-[#f2f8ff] p-3.5">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#0c5ec2]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>
+                    {insights.applicantLevel === "graduate"
+                      ? "Graduate Profile Synthesis"
+                      : "Undergraduate Profile Synthesis"}
+                  </span>
+                  {resumeDoc && (
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium normal-case text-[#334155] border border-[#cbd5e1]">
+                      Resume: {resumeDoc.fileName}
+                    </span>
+                  )}
+                  {transcriptDoc && (
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium normal-case text-[#334155] border border-[#cbd5e1]">
+                      Transcript: {transcriptDoc.fileName}
+                    </span>
+                  )}
                 </div>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[#1e293b]">
+                  {insights.profileSummary}
+                </p>
               </div>
 
-              <div className="space-y-2 rounded-lg border border-[#e2e7ef] bg-[#f8fafc] p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
-                  Curated Starting Points
-                </p>
-                {activeService.highlights.map((item) => (
-                  <div key={item.name} className="flex items-start gap-2 text-[12.5px]">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1b8ef2]" />
-                    <div>
-                      <span className="font-semibold text-[#1e293b]">{item.name}: </span>
-                      <span className="text-[#475569]">{item.detail}</span>
-                    </div>
-                  </div>
+              {/* Category Tabs */}
+              <div className="flex flex-wrap gap-1.5">
+                {insights.categories.map((cat) => (
+                  <button
+                    key={cat.serviceId}
+                    type="button"
+                    onClick={() => setSelectedInsightTab(cat.serviceId)}
+                    className={`rounded-full px-3 py-1 text-[12px] font-medium transition border ${
+                      selectedInsightTab === cat.serviceId
+                        ? "border-[#0d62c9] text-white shadow-sm"
+                        : "border-[#cbd5e1] bg-[#f8fafc] text-[#334155] hover:border-[#94a3b8]"
+                    }`}
+                    style={
+                      selectedInsightTab === cat.serviceId
+                        ? {
+                            background:
+                              "linear-gradient(180deg, #52b7ff 0%, #157be6 55%, #0d62c9 100%)",
+                          }
+                        : undefined
+                    }
+                  >
+                    {cat.categoryLabel}
+                  </button>
                 ))}
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                {activeService.directRoute && (
+              {/* Active Category Recommendations */}
+              {activeCategoryInsight && (() => {
+                const matchedService =
+                  SERVICES.find((s) => s.id === activeCategoryInsight.serviceId) ??
+                  SERVICES[0];
+                return (
+                  <div className="space-y-3 rounded-lg border border-[#e2e8f0] bg-white p-4">
+                    <div>
+                      <h3
+                        className="text-xl text-[#141921]"
+                        style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
+                      >
+                        {activeCategoryInsight.categoryLabel}
+                      </h3>
+                      <p className="mt-0.5 text-[12.5px] text-[#475569]">
+                        {activeCategoryInsight.matchSummary}
+                      </p>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {activeCategoryInsight.recommendations.map((rec) => (
+                        <div
+                          key={rec.name}
+                          className="rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-3 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+                        >
+                          <div className="space-y-1">
+                            <p className="text-[13px] font-semibold text-[#0f172a]">
+                              {rec.name}
+                            </p>
+                            <p className="text-[12.5px] text-[#334155]">
+                              {rec.fitReason}
+                            </p>
+                            <p className="text-[12px] text-[#0c5ec2]">
+                              Next step: {rec.nextStep}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={createTask.isPending}
+                            onClick={() =>
+                              handleAddTask(
+                                rec.name,
+                                `${rec.fitReason} Next step: ${rec.nextStep}`,
+                                matchedService.taskCategory,
+                              )
+                            }
+                            className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[#aeb9c7] px-3 py-1.5 text-[11.5px] font-medium text-[#27313f] hover:bg-white transition"
+                            style={{
+                              background:
+                                "linear-gradient(180deg, #ffffff 0%, #e5ebf2 100%)",
+                            }}
+                          >
+                            <Plus className="h-3 w-3" />
+                            Add Task
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={createSession.isPending}
+                        onClick={() => handleStartSession(matchedService)}
+                        className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] font-medium text-white shadow-sm transition hover:brightness-105"
+                        style={{
+                          background:
+                            "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
+                        }}
+                      >
+                        <MessagesSquare className="h-3.5 w-3.5" />
+                        Discuss {matchedService.shortLabel} with AI
+                      </button>
+                      {matchedService.directRoute && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowInsightsModal(false);
+                            setLocation(matchedService.directRoute!);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#aeb9c7] px-3.5 py-1.5 text-[12px] font-medium text-[#27313f] hover:bg-[#f1f5f9]"
+                        >
+                          <PenTool className="h-3.5 w-3.5" />
+                          {matchedService.directRouteLabel}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Service Spotlight Modal (when clicking any of the 8 bubbles) */}
+      {activeService && (() => {
+        const isGrad = applicantLevel === "graduate";
+        const serviceInsight = getInsightForService(activeService.id);
+        const summaryText = isGrad
+          ? activeService.summaryGrad
+          : activeService.summaryUndergrad;
+        const highlights = isGrad
+          ? activeService.highlightsGrad
+          : activeService.highlightsUndergrad;
+        const defaultTaskTitle = isGrad
+          ? activeService.defaultTaskTitleGrad
+          : activeService.defaultTaskTitleUndergrad;
+
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
+            onClick={() => setActiveService(null)}
+          >
+            <div
+              className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-xl border border-[#9ba8b8] bg-white shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div
+                className="flex items-center justify-between border-b border-[#b7c2d0] px-4 py-2.5 sticky top-0 z-10"
+                style={{
+                  background: "linear-gradient(180deg, #f8fafd 0%, #dce3ee 100%)",
+                }}
+              >
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      const target = activeService.directRoute!;
-                      setActiveService(null);
-                      setLocation(target);
+                    onClick={() => setActiveService(null)}
+                    aria-label="Close"
+                    className="h-3 w-3 rounded-full bg-[#ff5f56] border border-[#d63e36] hover:brightness-95"
+                  />
+                  <span className="h-3 w-3 rounded-full bg-[#ffbd2e] border border-[#d99a14]" />
+                  <span className="h-3 w-3 rounded-full bg-[#27c93f] border border-[#199e2d]" />
+                </div>
+                <span className="text-[12.5px] font-semibold text-[#2a3340]">
+                  {activeService.label} ({isGrad ? "Graduate" : "Undergraduate"})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveService(null)}
+                  className="text-[#5c6775] hover:text-[#1c2129]"
+                  aria-label="Close modal"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-4">
+                <div className="flex items-start gap-3.5">
+                  <span
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full"
+                    style={{
+                      background: activeService.orbGradient,
+                      boxShadow: `${activeService.orbShadow}, inset 0 2px 3px rgba(255,255,255,0.8)`,
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-medium text-white shadow-sm transition hover:brightness-105"
+                  >
+                    <activeService.icon className="h-6 w-6 text-white" />
+                  </span>
+                  <div>
+                    <h2
+                      className="text-2xl leading-tight text-[#141921]"
+                      style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
+                    >
+                      {activeService.label}
+                    </h2>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#4b5563]">
+                      {summaryText}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Personalized AI Insights (if user already ran the search/upload bar) */}
+                {serviceInsight && (
+                  <div className="space-y-2 rounded-lg border border-[#b9d8f8] bg-[#f2f8ff] p-3.5">
+                    <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0c5ec2]">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Your Personalized Insights
+                    </p>
+                    <p className="text-[12.5px] text-[#1e293b]">
+                      {serviceInsight.matchSummary}
+                    </p>
+                    {serviceInsight.recommendations.map((rec) => (
+                      <div key={rec.name} className="rounded bg-white/90 p-2.5 text-[12px] border border-[#dcebfa]">
+                        <p className="font-semibold text-[#0f172a]">{rec.name}</p>
+                        <p className="text-[#334155]">{rec.fitReason}</p>
+                        <p className="mt-0.5 text-[#0c5ec2]">Next: {rec.nextStep}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="space-y-2 rounded-lg border border-[#e2e7ef] bg-[#f8fafc] p-3.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+                    {isGrad ? "Graduate Starting Points" : "Undergraduate Starting Points"}
+                  </p>
+                  {highlights.map((item) => (
+                    <div key={item.name} className="flex items-start gap-2 text-[12.5px]">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1b8ef2]" />
+                      <div>
+                        <span className="font-semibold text-[#1e293b]">{item.name}: </span>
+                        <span className="text-[#475569]">{item.detail}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  {activeService.directRoute && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = activeService.directRoute!;
+                        setActiveService(null);
+                        setLocation(target);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-medium text-white shadow-sm transition hover:brightness-105"
+                      style={{
+                        background:
+                          "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
+                        boxShadow:
+                          "0 3px 8px rgba(13, 98, 201, 0.35), inset 0 1px 1px rgba(255,255,255,0.7)",
+                      }}
+                    >
+                      <PenTool className="h-3.5 w-3.5" />
+                      {activeService.directRouteLabel}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={createSession.isPending}
+                    onClick={() => handleStartSession(activeService)}
+                    className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-medium text-white shadow-sm transition hover:brightness-105 disabled:opacity-60"
                     style={{
                       background:
                         "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
@@ -738,53 +1337,42 @@ export default function Landing() {
                         "0 3px 8px rgba(13, 98, 201, 0.35), inset 0 1px 1px rgba(255,255,255,0.7)",
                     }}
                   >
-                    <PenTool className="h-3.5 w-3.5" />
-                    {activeService.directRouteLabel}
+                    <MessagesSquare className="h-3.5 w-3.5" />
+                    {createSession.isPending
+                      ? "Starting..."
+                      : `Chat with AI ${
+                          activeService.persona === "caseworker"
+                            ? "Caseworker"
+                            : activeService.persona === "essayist"
+                              ? "Essayist"
+                              : "Counselor"
+                        }`}
                   </button>
-                )}
 
-                <button
-                  type="button"
-                  disabled={createSession.isPending}
-                  onClick={() => handleStartSession(activeService)}
-                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-medium text-white shadow-sm transition hover:brightness-105 disabled:opacity-60"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
-                    boxShadow:
-                      "0 3px 8px rgba(13, 98, 201, 0.35), inset 0 1px 1px rgba(255,255,255,0.7)",
-                  }}
-                >
-                  <MessagesSquare className="h-3.5 w-3.5" />
-                  {createSession.isPending
-                    ? "Starting..."
-                    : `Chat with AI ${
-                        activeService.persona === "caseworker"
-                          ? "Caseworker"
-                          : activeService.persona === "essayist"
-                            ? "Essayist"
-                            : "Counselor"
-                      }`}
-                </button>
-
-                <button
-                  type="button"
-                  disabled={createTask.isPending}
-                  onClick={() => handleAddTask(activeService)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#aeb9c7] px-3.5 py-2 text-[12.5px] font-medium text-[#27313f] transition hover:bg-[#f1f5f9] disabled:opacity-60"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, #ffffff 0%, #e5ebf2 100%)",
-                  }}
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  {createTask.isPending ? "Adding..." : "Add to Checklist"}
-                </button>
+                  <button
+                    type="button"
+                    disabled={createTask.isPending}
+                    onClick={() =>
+                      handleAddTask(
+                        defaultTaskTitle,
+                        summaryText,
+                        activeService.taskCategory,
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#aeb9c7] px-3.5 py-2 text-[12.5px] font-medium text-[#27313f] transition hover:bg-[#f1f5f9] disabled:opacity-60"
+                    style={{
+                      background: "linear-gradient(180deg, #ffffff 0%, #e5ebf2 100%)",
+                    }}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    {createTask.isPending ? "Adding..." : "Add to Checklist"}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

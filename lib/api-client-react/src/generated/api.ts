@@ -25,6 +25,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ApplicantInsightsInput,
+  ApplicantInsightsResult,
   BrainstormInput,
   BrainstormResult,
   CasePlanInput,
@@ -1872,5 +1874,77 @@ export const useSendCounselorMessage = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSendCounselorMessageMutationOptions(options), queryClient);
+    }
+
+export const getAnalyzeApplicantInsightsUrl = () => {
+
+
+
+
+  return `/api/insights/analyze`
+}
+
+/**
+ * @summary Analyze uploaded resume, transcript, and search query for undergraduate or graduate applicants
+ */
+export const analyzeApplicantInsights = async (applicantInsightsInput: ApplicantInsightsInput, options?: Parameters<typeof customFetch>[1]): Promise<ApplicantInsightsResult> => {
+
+  return customFetch<ApplicantInsightsResult>(getAnalyzeApplicantInsightsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(applicantInsightsInput)
+  }
+);}
+
+
+
+
+
+export const getAnalyzeApplicantInsightsMutationKey = () => ['analyzeApplicantInsights'] as const;
+
+export const getAnalyzeApplicantInsightsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeApplicantInsights>>, TError,AnalyzeApplicantInsightsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof analyzeApplicantInsights>>, TError,AnalyzeApplicantInsightsMutationVariables, TContext> => {
+
+const mutationKey = getAnalyzeApplicantInsightsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof analyzeApplicantInsights>>, AnalyzeApplicantInsightsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  analyzeApplicantInsights(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnalyzeApplicantInsightsMutationResult = NonNullable<Awaited<ReturnType<typeof analyzeApplicantInsights>>>
+    export type AnalyzeApplicantInsightsMutationBody = BodyType<ApplicantInsightsInput>
+    export type AnalyzeApplicantInsightsMutationError = ErrorType<unknown>
+    export type AnalyzeApplicantInsightsMutationVariables = {data: BodyType<ApplicantInsightsInput>}
+
+    /** @summary Analyze uploaded resume, transcript, and search query for undergraduate or graduate applicants */
+export const useAnalyzeApplicantInsights = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeApplicantInsights>>, TError,AnalyzeApplicantInsightsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof analyzeApplicantInsights>>,
+        TError,
+        AnalyzeApplicantInsightsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAnalyzeApplicantInsightsMutationOptions(options), queryClient);
     }
 

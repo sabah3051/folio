@@ -6,6 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './applicantInsightsInput';
+export * from './applicantInsightsInputApplicantLevel';
+export * from './applicantInsightsResult';
+export * from './applicantInsightsResultApplicantLevel';
 export * from './brainstormAngle';
 export * from './brainstormInput';
 export * from './brainstormResult';
@@ -22,6 +26,7 @@ export * from './caseTaskUpdate';
 export * from './caseTaskUpdateCategory';
 export * from './caseTaskUpdatePriority';
 export * from './caseTaskUpdateStatus';
+export * from './categoryInsight';
 export * from './counselorMessage';
 export * from './counselorMessageInput';
 export * from './counselorMessageRole';
@@ -47,6 +52,7 @@ export * from './essayUpdate';
 export * from './essayUpdateEssayType';
 export * from './essayUpdateStatus';
 export * from './healthStatus';
+export * from './insightRecommendation';
 export * from './lineSuggestion';
 export * from './listCaseTasksCategory';
 export * from './listCaseTasksParams';

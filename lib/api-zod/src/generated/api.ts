@@ -547,3 +547,33 @@ export const SendCounselorMessageResponse = zod.object({
 })
 
 
+/**
+ * @summary Analyze uploaded resume, transcript, and search query for undergraduate or graduate applicants
+ */
+export const AnalyzeApplicantInsightsBody = zod.object({
+  "applicantLevel": zod.enum(['undergraduate', 'graduate']),
+  "query": zod.string().optional(),
+  "resumeFileName": zod.string().nullish(),
+  "resumeText": zod.string().nullish(),
+  "resumeBase64": zod.string().nullish(),
+  "transcriptFileName": zod.string().nullish(),
+  "transcriptText": zod.string().nullish(),
+  "transcriptBase64": zod.string().nullish()
+})
+
+export const AnalyzeApplicantInsightsResponse = zod.object({
+  "applicantLevel": zod.enum(['undergraduate', 'graduate']),
+  "profileSummary": zod.string(),
+  "categories": zod.array(zod.object({
+  "serviceId": zod.string(),
+  "categoryLabel": zod.string(),
+  "matchSummary": zod.string(),
+  "recommendations": zod.array(zod.object({
+  "name": zod.string(),
+  "fitReason": zod.string(),
+  "nextStep": zod.string()
+}))
+}))
+})
+
+

@@ -367,3 +367,148 @@ ${essayContext}`;
     "I'm here to help. Could you share a bit more about what you'd like to work through next?"
   );
 }
+
+export interface GeneratedInsightRecommendation {
+  name: string;
+  fitReason: string;
+  nextStep: string;
+}
+
+export interface GeneratedCategoryInsight {
+  serviceId: string;
+  categoryLabel: string;
+  matchSummary: string;
+  recommendations: GeneratedInsightRecommendation[];
+}
+
+export interface GeneratedApplicantInsights {
+  applicantLevel: "undergraduate" | "graduate";
+  profileSummary: string;
+  categories: GeneratedCategoryInsight[];
+}
+
+const SERVICE_CATALOG = [
+  { id: "scholarships", label: "Scholarships" },
+  { id: "programs", label: "Programs" },
+  { id: "internships", label: "Internships" },
+  { id: "fellowships", label: "Fellowships" },
+  { id: "test-prep", label: "Test Preparation Programs" },
+  { id: "refugee-casework", label: "Refugee Asylum Casework Services" },
+  { id: "immigrant-casework", label: "Immigrant Casework Services" },
+  { id: "essay-assistant", label: "Essay Assistant" },
+];
+
+export async function generateApplicantInsights(params: {
+  applicantLevel: "undergraduate" | "graduate";
+  query: string;
+  profile: StudentProfileRow | null;
+  resumeFileName: string | null;
+  resumeContent: string;
+  transcriptFileName: string | null;
+  transcriptContent: string;
+}): Promise<GeneratedApplicantInsights> {
+  const {
+    applicantLevel,
+    query,
+    profile,
+    resumeFileName,
+    resumeContent,
+    transcriptFileName,
+    transcriptContent,
+  } = params;
+
+  const levelGuidance =
+    applicantLevel === "graduate"
+      ? "The applicant is a PROSPECTIVE GRADUATE SCHOOL applicant (Master's, PhD, JD, MD, MPP, MBA, etc.). Tailor every single recommendation to graduate-level opportunities: e.g., NSF GRFP, Paul & Daisy Soros Fellowships for New Americans, Fulbright, Knight-Hennessy, Ford Foundation, GEM Fellowship, GRE/LSAT/MCAT/GMAT free prep (Khan Academy MCAT, LawHub, ETS/Magoosh fee waivers), graduate research/policy internships, Statement of Purpose & Personal History Statement guidance, and graduate fee waivers / refugee & immigrant graduate advising."
+      : "The applicant is a PROSPECTIVE UNDERGRADUATE applicant (high school or transfer student). Tailor every single recommendation to undergraduate-level opportunities: e.g., QuestBridge, Gates Scholarship, Jack Kent Cooke, LEDA, MITES, Telluride TASS, Bank of America Student Leaders, NASA OSTEM, Khan Academy SAT / Schoolhouse.world free prep, Common App & UC PIQ personal statement angles, and undergraduate financial aid / refugee & immigrant casework.";
+
+  const systemPrompt = `You are Folio's senior college & graduate admissions counselor, caseworker, and essayist.
+${levelGuidance}
+
+Analyze the applicant's search query, uploaded resume (if any), uploaded transcript (if any), and saved profile.
+Return personalized, concrete, real-world insights mapped to ALL 8 Folio service categories below, prioritizing categories most relevant to the user's query first while covering all 8:
+${SERVICE_CATALOG.map((c) => `- serviceId: "${c.id}", categoryLabel: "${c.label}"`).join("\n")}
+
+Respond ONLY with valid JSON matching this exact structure:
+{
+  "profileSummary": "2-3 sentence synthesis of the applicant's academic profile, coursework/GPA/experience highlights (referencing uploaded resume/transcript details when provided), and strongest positioning.",
+  "categories": [
+    {
+      "serviceId": "scholarships",
+      "categoryLabel": "Scholarships",
+      "matchSummary": "1-2 sentences explaining how this applicant's background and goals match this category.",
+      "recommendations": [
+        {
+          "name": "Specific real program, scholarship, fellowship, prep resource, or essay strategy",
+          "fitReason": "1 concise sentence explaining why this specifically fits the applicant's transcript/resume/query",
+          "nextStep": "1 concrete actionable next step"
+        }
+      ]
+    }
+  ]
+}
+Include 2 to 3 specific recommendations per category. Do not use emojis.`;
+
+  const userPrompt = [
+    `Applicant Level: ${applicantLevel.toUpperCase()}`,
+    `Search Query: ${query.trim() || "(General opportunity scan across all categories)"}`,
+    `\nSaved Folio Profile:\n${formatProfileContext(profile)}`,
+    resumeContent.trim()
+      ? `\nUploaded Resume (${resumeFileName ?? "resume"}):\n${resumeContent.trim().slice(0, 12000)}`
+      : "\nUploaded Resume: None provided",
+    transcriptContent.trim()
+      ? `\nUploaded Transcript (${transcriptFileName ?? "transcript"}):\n${transcriptContent.trim().slice(0, 12000)}`
+      : "\nUploaded Transcript: None provided",
+  ].join("\n");
+
+  const response = await openai.chat.completions.create({
+    model: MODEL,
+    max_completion_tokens: MAX_COMPLETION_TOKENS,
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt },
+    ],
+  });
+
+  const raw = response.choices[0]?.message?.content ?? "{}";
+  const parsed = parseJsonObject<Partial<GeneratedApplicantInsights>>(raw);
+
+  const validIds = new Set(SERVICE_CATALOG.map((c) => c.id));
+  const labelMap = new Map(SERVICE_CATALOG.map((c) => [c.id, c.label]));
+
+  const categories: GeneratedCategoryInsight[] = Array.isArray(parsed.categories)
+    ? parsed.categories
+        .filter((c): c is GeneratedCategoryInsight => Boolean(c && validIds.has(c.serviceId)))
+        .map((c) => ({
+          serviceId: c.serviceId,
+          categoryLabel: labelMap.get(c.serviceId) ?? c.categoryLabel,
+          matchSummary:
+            typeof c.matchSummary === "string" && c.matchSummary.trim()
+              ? c.matchSummary.trim()
+              : "Tailored opportunities aligned with your applicant profile.",
+          recommendations: Array.isArray(c.recommendations)
+            ? c.recommendations
+                .filter(
+                  (r): r is GeneratedInsightRecommendation =>
+                    Boolean(
+                      r &&
+                        typeof r.name === "string" &&
+                        typeof r.fitReason === "string" &&
+                        typeof r.nextStep === "string",
+                    ),
+                )
+                .slice(0, 3)
+            : [],
+        }))
+    : [];
+
+  return {
+    applicantLevel,
+    profileSummary:
+      typeof parsed.profileSummary === "string" && parsed.profileSummary.trim()
+        ? parsed.profileSummary.trim()
+        : `Personalized ${applicantLevel} admissions insights generated from your query and documents.`,
+    categories,
+  };
+}
