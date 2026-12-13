@@ -73,8 +73,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Scholarships",
     tabHeading: "Scholarships You Qualify For",
     side: "left",
-    orbGradient: "radial-gradient(circle at 32% 28%, #fff6fb 0%, #fbc8e3 50%, #e583b4 100%)",
-    orbShadow: "0 10px 22px -6px rgba(229, 131, 180, 0.36)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #fff1f8 0%, #fab7db 49%, #dd6ca5 100%)",
+    orbShadow: "0 10px 22px -6px rgba(221, 108, 165, 0.4)",
     icon: Award,
     persona: "caseworker",
     taskCategory: "financial_aid",
@@ -101,8 +101,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Programs",
     tabHeading: "Programs You Should Apply To",
     side: "left",
-    orbGradient: "radial-gradient(circle at 32% 28%, #fff6fb 0%, #fbc8e3 50%, #e583b4 100%)",
-    orbShadow: "0 10px 22px -6px rgba(229, 131, 180, 0.36)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #fff1f8 0%, #fab7db 49%, #dd6ca5 100%)",
+    orbShadow: "0 10px 22px -6px rgba(221, 108, 165, 0.4)",
     icon: GraduationCap,
     persona: "counselor",
     taskCategory: "campus_fit",
@@ -129,8 +129,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Internships",
     tabHeading: "Internships You Should Apply To",
     side: "left",
-    orbGradient: "radial-gradient(circle at 32% 28%, #fff6fb 0%, #fbc8e3 50%, #e583b4 100%)",
-    orbShadow: "0 10px 22px -6px rgba(229, 131, 180, 0.36)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #fff1f8 0%, #fab7db 49%, #dd6ca5 100%)",
+    orbShadow: "0 10px 22px -6px rgba(221, 108, 165, 0.4)",
     icon: Briefcase,
     persona: "counselor",
     taskCategory: "campus_fit",
@@ -157,8 +157,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Fellowships",
     tabHeading: "Fellowships You Should Apply To",
     side: "left",
-    orbGradient: "radial-gradient(circle at 32% 28%, #fff6fb 0%, #fbc8e3 50%, #e583b4 100%)",
-    orbShadow: "0 10px 22px -6px rgba(229, 131, 180, 0.36)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #fff1f8 0%, #fab7db 49%, #dd6ca5 100%)",
+    orbShadow: "0 10px 22px -6px rgba(221, 108, 165, 0.4)",
     icon: Compass,
     persona: "counselor",
     taskCategory: "deadline",
@@ -185,8 +185,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Test Prep",
     tabHeading: "Test Preparation Programs",
     side: "right",
-    orbGradient: "radial-gradient(circle at 32% 28%, #fff6fb 0%, #fbc8e3 50%, #e583b4 100%)",
-    orbShadow: "0 10px 22px -6px rgba(229, 131, 180, 0.36)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #fff1f8 0%, #fab7db 49%, #dd6ca5 100%)",
+    orbShadow: "0 10px 22px -6px rgba(221, 108, 165, 0.4)",
     icon: BookOpenCheck,
     persona: "caseworker",
     taskCategory: "testing",
@@ -213,8 +213,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Refugee Casework",
     tabHeading: "Refugee Asylum Casework Services",
     side: "right",
-    orbGradient: "radial-gradient(circle at 32% 28%, #fff6fb 0%, #fbc8e3 50%, #e583b4 100%)",
-    orbShadow: "0 10px 22px -6px rgba(229, 131, 180, 0.36)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #fff1f8 0%, #fab7db 49%, #dd6ca5 100%)",
+    orbShadow: "0 10px 22px -6px rgba(221, 108, 165, 0.4)",
     icon: ShieldCheck,
     persona: "caseworker",
     taskCategory: "financial_aid",
@@ -241,8 +241,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Immigrant Casework",
     tabHeading: "Immigrant Casework Services",
     side: "right",
-    orbGradient: "radial-gradient(circle at 32% 28%, #fff6fb 0%, #fbc8e3 50%, #e583b4 100%)",
-    orbShadow: "0 10px 22px -6px rgba(229, 131, 180, 0.36)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #fff1f8 0%, #fab7db 49%, #dd6ca5 100%)",
+    orbShadow: "0 10px 22px -6px rgba(221, 108, 165, 0.4)",
     icon: Globe2,
     persona: "caseworker",
     taskCategory: "financial_aid",
@@ -269,8 +269,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Essay Assistant",
     tabHeading: "Essay Assistant",
     side: "right",
-    orbGradient: "radial-gradient(circle at 32% 28%, #fff6fb 0%, #fbc8e3 50%, #e583b4 100%)",
-    orbShadow: "0 10px 22px -6px rgba(229, 131, 180, 0.36)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #fff1f8 0%, #fab7db 49%, #dd6ca5 100%)",
+    orbShadow: "0 10px 22px -6px rgba(221, 108, 165, 0.4)",
     icon: PenTool,
     persona: "essayist",
     taskCategory: "essay",
@@ -351,24 +351,24 @@ function FloatingBabyPinkCrescentStar() {
       >
         <defs>
           <radialGradient id="crescentMain" cx="30%" cy="28%" r="78%">
-            <stop offset="0%" stopColor="#fff7fb" />
-            <stop offset="30%" stopColor="#ffd1e9" />
-            <stop offset="66%" stopColor="#f89dca" />
-            <stop offset="100%" stopColor="#d95c9b" />
+            <stop offset="0%" stopColor="#fff3f9" />
+            <stop offset="29%" stopColor="#ffc4e3" />
+            <stop offset="65%" stopColor="#f688c0" />
+            <stop offset="100%" stopColor="#cf438a" />
           </radialGradient>
           <linearGradient id="crescentGloss" x1="15%" y1="0%" x2="70%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.94" />
-            <stop offset="48%" stopColor="#ffe8f4" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#f89dca" stopOpacity="0" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.93" />
+            <stop offset="48%" stopColor="#ffe4f2" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#f688c0" stopOpacity="0" />
           </linearGradient>
           <radialGradient id="miniStarMain" cx="35%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#fff8fc" />
-            <stop offset="32%" stopColor="#ffd6ec" />
-            <stop offset="68%" stopColor="#f89dca" />
-            <stop offset="100%" stopColor="#d95c9b" />
+            <stop offset="0%" stopColor="#fff5fa" />
+            <stop offset="31%" stopColor="#ffc9e6" />
+            <stop offset="67%" stopColor="#f688c0" />
+            <stop offset="100%" stopColor="#cf438a" />
           </radialGradient>
           <filter id="floatingPinkShadow" x="-22%" y="-22%" width="144%" height="144%">
-            <feDropShadow dx="0" dy="10" stdDeviation="9" floodColor="#c24c89" floodOpacity="0.22" />
+            <feDropShadow dx="0" dy="10" stdDeviation="9" floodColor="#b43878" floodOpacity="0.25" />
           </filter>
           <clipPath id="crescentClip">
             <path d="M214 58 A124 124 0 1 0 282 252 A96 96 0 1 1 214 58 Z" />
@@ -379,8 +379,8 @@ function FloatingBabyPinkCrescentStar() {
           <path
             d="M214 58 A124 124 0 1 0 282 252 A96 96 0 1 1 214 58 Z"
             fill="url(#crescentMain)"
-            stroke="#cc5290"
-            strokeWidth="3"
+            stroke="#c03b7f"
+            strokeWidth="3.1"
             strokeLinejoin="round"
           />
           <ellipse
@@ -396,15 +396,15 @@ function FloatingBabyPinkCrescentStar() {
             d="M202 69 A116 116 0 0 0 88 232"
             fill="none"
             stroke="#ffffff"
-            strokeOpacity="0.72"
+            strokeOpacity="0.68"
             strokeWidth="3"
             strokeLinecap="round"
           />
           <path
             d="M242 118 L256 151 L292 155 L265 179 L273 214 L242 196 L211 214 L219 179 L192 155 L228 151 Z"
             fill="url(#miniStarMain)"
-            stroke="#cc5290"
-            strokeWidth="2.6"
+            stroke="#c03b7f"
+            strokeWidth="2.7"
             strokeLinejoin="round"
           />
           <path
