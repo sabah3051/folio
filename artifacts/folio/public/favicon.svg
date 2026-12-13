@@ -1,3 +1,58 @@
-<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+  <defs>
+    <radialGradient id="crescentMain" cx="30%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#fff3f9" />
+      <stop offset="29%" stop-color="#ffc4e3" />
+      <stop offset="65%" stop-color="#f688c0" />
+      <stop offset="100%" stop-color="#cf438a" />
+    </radialGradient>
+    <linearGradient id="crescentGloss" x1="15%" y1="0%" x2="70%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.93" />
+      <stop offset="48%" stop-color="#ffe4f2" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#f688c0" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="miniStarMain" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#fff5fa" />
+      <stop offset="31%" stop-color="#ffc9e6" />
+      <stop offset="67%" stop-color="#f688c0" />
+      <stop offset="100%" stop-color="#cf438a" />
+    </radialGradient>
+    <clipPath id="crescentClip">
+      <path d="M214 58 A124 124 0 1 0 282 252 A96 96 0 1 1 214 58 Z" />
+    </clipPath>
+  </defs>
+
+  <g>
+    <path
+      d="M214 58 A124 124 0 1 0 282 252 A96 96 0 1 1 214 58 Z"
+      fill="url(#crescentMain)"
+      stroke="#c03b7f"
+      stroke-width="6"
+      stroke-linejoin="round"
+    />
+    <ellipse
+      cx="132"
+      cy="128"
+      rx="105"
+      ry="68"
+      transform="rotate(-24 132 128)"
+      fill="url(#crescentGloss)"
+      clip-path="url(#crescentClip)"
+    />
+    <path
+      d="M202 69 A116 116 0 0 0 88 232"
+      fill="none"
+      stroke="#ffffff"
+      stroke-opacity="0.72"
+      stroke-width="5"
+      stroke-linecap="round"
+    />
+    <path
+      d="M242 118 L256 151 L292 155 L265 179 L273 214 L242 196 L211 214 L219 179 L192 155 L228 151 Z"
+      fill="url(#miniStarMain)"
+      stroke="#c03b7f"
+      stroke-width="5"
+      stroke-linejoin="round"
+    />
+  </g>
 </svg>
