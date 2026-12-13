@@ -101,8 +101,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Programs",
     tabHeading: "Programs You Should Apply To",
     side: "left",
-    orbGradient: "radial-gradient(circle at 32% 28%, #9be3ff 0%, #2492e8 50%, #0d4fa6 100%)",
-    orbShadow: "0 10px 22px -6px rgba(13, 79, 166, 0.52)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #ffe3f2 0%, #f78bc2 48%, #c93b82 100%)",
+    orbShadow: "0 10px 22px -6px rgba(201, 59, 130, 0.48)",
     icon: GraduationCap,
     persona: "counselor",
     taskCategory: "campus_fit",
@@ -185,8 +185,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Test Prep",
     tabHeading: "Test Preparation Programs",
     side: "right",
-    orbGradient: "radial-gradient(circle at 32% 28%, #a6d8ff 0%, #2a7be0 50%, #103e8a 100%)",
-    orbShadow: "0 10px 22px -6px rgba(16, 62, 138, 0.52)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #ffdbf0 0%, #f47ab8 48%, #bd2d76 100%)",
+    orbShadow: "0 10px 22px -6px rgba(189, 45, 118, 0.48)",
     icon: BookOpenCheck,
     persona: "caseworker",
     taskCategory: "testing",
@@ -269,8 +269,8 @@ const SERVICES: ServiceItem[] = [
     shortLabel: "Essay Assistant",
     tabHeading: "Essay Assistant",
     side: "right",
-    orbGradient: "radial-gradient(circle at 32% 28%, #99d6ff 0%, #1485e6 48%, #07468c 100%)",
-    orbShadow: "0 10px 22px -6px rgba(7, 70, 140, 0.55)",
+    orbGradient: "radial-gradient(circle at 32% 28%, #ffe8f5 0%, #f997ca 46%, #d14189 100%)",
+    orbShadow: "0 10px 22px -6px rgba(209, 65, 137, 0.5)",
     icon: PenTool,
     persona: "essayist",
     taskCategory: "essay",
@@ -336,120 +336,79 @@ const GRADUATE_DEGREES = [
   "MFA / Design",
 ] as const;
 
-function buildContinuousSpiralPath(
-  cx: number,
-  cy: number,
-  turns: number,
-  maxRadius: number,
-  steps = 280,
-): string {
-  const maxTheta = turns * Math.PI * 2;
-  const raw: Array<{ x: number; y: number }> = [];
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * maxTheta;
-    const r = (i / steps) * maxRadius;
-    const x = r * Math.cos(t - Math.PI / 2);
-    const y = r * Math.sin(t - Math.PI / 2);
-    raw.push({ x, y });
-    if (x < minX) minX = x;
-    if (x > maxX) maxX = x;
-    if (y < minY) minY = y;
-    if (y > maxY) maxY = y;
-  }
-
-  const offsetX = cx - (minX + maxX) / 2;
-  const offsetY = cy - (minY + maxY) / 2;
-
-  return raw
-    .map(
-      (p, i) =>
-        `${i === 0 ? "M" : "L"} ${(p.x + offsetX).toFixed(2)} ${(p.y + offsetY).toFixed(2)}`,
-    )
-    .join(" ");
-}
-
-const SPIRAL_PATH = buildContinuousSpiralPath(180, 180, 3.35, 148, 300);
-
-function AquaSpiralDisc() {
+function AquaBabyPinkStarDisc() {
   return (
     <div className="relative mx-auto flex items-center justify-center select-none">
       <div
         className="pointer-events-none absolute -bottom-3 h-8 w-56 rounded-full blur-xl"
-        style={{ background: "rgba(30, 50, 75, 0.22)" }}
+        style={{ background: "rgba(180, 75, 130, 0.22)" }}
       />
 
       <svg
         viewBox="0 0 360 360"
-        className="h-[230px] w-[230px] sm:h-[268px] sm:w-[268px] md:h-[288px] md:w-[288px] drop-shadow-[0_12px_20px_rgba(20,35,55,0.22)]"
-        aria-label="Folio Spiral Disc"
+        className="h-[230px] w-[230px] sm:h-[268px] sm:w-[268px] md:h-[288px] md:w-[288px] drop-shadow-[0_12px_22px_rgba(140,45,95,0.2)]"
+        aria-label="Folio Baby Pink Star Disc"
       >
         <defs>
-          <clipPath id="discInnerClip">
-            <circle cx="180" cy="180" r="159" />
-          </clipPath>
-          <radialGradient id="discSurface" cx="42%" cy="32%" r="68%">
+          <radialGradient id="pinkDiscSurface" cx="42%" cy="32%" r="68%">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="55%" stopColor="#f5f7fa" />
-            <stop offset="86%" stopColor="#e2e7ee" />
-            <stop offset="96%" stopColor="#cfd6e0" />
-            <stop offset="100%" stopColor="#9aa5b4" />
+            <stop offset="56%" stopColor="#fdf7fa" />
+            <stop offset="86%" stopColor="#f0e2ea" />
+            <stop offset="96%" stopColor="#dfc9d6" />
+            <stop offset="100%" stopColor="#b99cad" />
           </radialGradient>
-          <linearGradient id="discSheen" x1="15%" y1="10%" x2="85%" y2="90%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
-            <stop offset="35%" stopColor="#d6ecff" stopOpacity="0.18" />
-            <stop offset="65%" stopColor="#ffffff" stopOpacity="0.05" />
-            <stop offset="100%" stopColor="#c5d4e8" stopOpacity="0.35" />
+          <linearGradient id="pinkDiscSheen" x1="15%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.88" />
+            <stop offset="35%" stopColor="#ffdbf0" stopOpacity="0.22" />
+            <stop offset="65%" stopColor="#ffffff" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#e8bfd6" stopOpacity="0.34" />
           </linearGradient>
-          <linearGradient id="aquaSpiralMain" x1="20%" y1="0%" x2="80%" y2="100%">
-            <stop offset="0%" stopColor="#6ed4ff" />
-            <stop offset="32%" stopColor="#1b8ef2" />
-            <stop offset="68%" stopColor="#0859c6" />
-            <stop offset="100%" stopColor="#043885" />
-          </linearGradient>
-          <linearGradient id="aquaSpiralGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+          <radialGradient id="babyPinkStarMain" cx="38%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#ffeaf5" />
+            <stop offset="28%" stopColor="#ffb3d9" />
+            <stop offset="62%" stopColor="#f472b6" />
+            <stop offset="100%" stopColor="#c72f7d" />
+          </radialGradient>
+          <linearGradient id="babyPinkStarGloss" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
-            <stop offset="45%" stopColor="#b8ebff" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#3ba8ff" stopOpacity="0.0" />
+            <stop offset="55%" stopColor="#ffe4f2" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#f472b6" stopOpacity="0.0" />
           </linearGradient>
-          <filter id="spiralShadow" x="-15%" y="-15%" width="130%" height="130%">
-            <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#053273" floodOpacity="0.36" />
+          <filter id="pinkStarShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#9d1c60" floodOpacity="0.32" />
           </filter>
+          <clipPath id="starGlossClip">
+            <path d="M180 62 L212 132 L288 141 L231 193 L247 268 L180 231 L113 268 L129 193 L72 141 L148 132 Z" />
+          </clipPath>
         </defs>
 
-        <circle cx="180" cy="180" r="168" fill="url(#discSurface)" stroke="#a8b2bf" strokeWidth="2.5" />
-        <circle cx="180" cy="180" r="165" fill="url(#discSheen)" />
-        <circle cx="180" cy="180" r="161" fill="none" stroke="#ffffff" strokeOpacity="0.9" strokeWidth="1.5" />
+        <circle cx="180" cy="180" r="168" fill="url(#pinkDiscSurface)" stroke="#c7aebd" strokeWidth="2.5" />
+        <circle cx="180" cy="180" r="165" fill="url(#pinkDiscSheen)" />
+        <circle cx="180" cy="180" r="161" fill="none" stroke="#ffffff" strokeOpacity="0.92" strokeWidth="1.5" />
 
-        <g clipPath="url(#discInnerClip)" filter="url(#spiralShadow)">
+        <g filter="url(#pinkStarShadow)">
           <path
-            d={SPIRAL_PATH}
-            fill="none"
-            stroke="#06347a"
-            strokeWidth="18.5"
-            strokeLinecap="round"
+            d="M180 62 L212 132 L288 141 L231 193 L247 268 L180 231 L113 268 L129 193 L72 141 L148 132 Z"
+            fill="url(#babyPinkStarMain)"
+            stroke="#b62670"
+            strokeWidth="3.5"
             strokeLinejoin="round"
           />
-          <path
-            d={SPIRAL_PATH}
-            fill="none"
-            stroke="url(#aquaSpiralMain)"
-            strokeWidth="15"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <ellipse
+            cx="180"
+            cy="126"
+            rx="96"
+            ry="58"
+            fill="url(#babyPinkStarGloss)"
+            clipPath="url(#starGlossClip)"
           />
           <path
-            d={SPIRAL_PATH}
+            d="M180 71 L208 134 L276 142 L225 189 L239 257 L180 224 L121 257 L135 189 L84 142 L152 134 Z"
             fill="none"
-            stroke="url(#aquaSpiralGloss)"
-            strokeWidth="5.6"
-            strokeLinecap="round"
+            stroke="#ffffff"
+            strokeOpacity="0.62"
+            strokeWidth="2"
             strokeLinejoin="round"
-            transform="translate(0, -2.4)"
           />
         </g>
       </svg>
@@ -498,14 +457,14 @@ function ServiceBubble({
         {hasInsight && (
           <span
             title="Personalized insights ready"
-            className="absolute -right-1 -top-1 z-20 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-[#1580e6] shadow"
+            className="absolute -right-1 -top-1 z-20 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-[#f472b6] shadow"
           >
             <Sparkles className="h-2.5 w-2.5 text-white" />
           </span>
         )}
       </span>
 
-      <span className="mt-1.5 max-w-[152px] text-[12px] font-medium leading-tight text-[#232933] group-hover:text-[#0c5ec2] transition-colors">
+      <span className="mt-1.5 max-w-[152px] text-[12px] font-medium leading-tight text-[#232933] group-hover:text-[#c4327a] transition-colors">
         {service.label}
       </span>
     </button>
@@ -902,10 +861,10 @@ export default function Landing() {
       {/* Top Aqua Search + Resume & Transcript Upload Bar (no static tabs above) */}
       <header className="sticky top-0 z-40 w-full bg-white">
         <div
-          className="w-full border-b border-[#9ea7b3]"
+          className="w-full border-b border-[#d4b8c8]"
           style={{
             background:
-              "linear-gradient(180deg, #f5f8fc 0%, #e0e6f0 55%, #d2dae6 100%)",
+              "linear-gradient(180deg, #fff9fc 0%, #f5e6ef 55%, #ebd5e2 100%)",
             boxShadow: "0 2px 5px rgba(0,0,0,0.08)",
           }}
         >
@@ -917,7 +876,7 @@ export default function Landing() {
             <div
               className="inline-flex rounded-full border border-[#96a3b3] p-[2px] text-[11px] font-semibold"
               style={{
-                background: "linear-gradient(180deg, #d7dfe9 0%, #eef2f7 100%)",
+                background: "linear-gradient(180deg, #ebd6e2 0%, #fbf2f7 100%)",
               }}
               role="group"
               aria-label="Applicant level"
@@ -932,13 +891,13 @@ export default function Landing() {
                 className={`rounded-full px-2.5 py-0.5 transition ${
                   applicantLevel === "undergraduate"
                     ? "text-white shadow-sm"
-                    : "text-[#384352] hover:text-[#0c5ec2]"
+                    : "text-[#384352] hover:text-[#c4327a]"
                 }`}
                 style={
                   applicantLevel === "undergraduate"
                     ? {
                         background:
-                          "linear-gradient(180deg, #52b7ff 0%, #157be6 55%, #0d62c9 100%)",
+                          "linear-gradient(180deg, #ffbddf 0%, #f472b6 55%, #db3d8c 100%)",
                       }
                     : undefined
                 }
@@ -952,13 +911,13 @@ export default function Landing() {
                 className={`rounded-full px-2.5 py-0.5 transition ${
                   applicantLevel === "graduate"
                     ? "text-white shadow-sm"
-                    : "text-[#384352] hover:text-[#0c5ec2]"
+                    : "text-[#384352] hover:text-[#c4327a]"
                 }`}
                 style={
                   applicantLevel === "graduate"
                     ? {
                         background:
-                          "linear-gradient(180deg, #52b7ff 0%, #157be6 55%, #0d62c9 100%)",
+                          "linear-gradient(180deg, #ffbddf 0%, #f472b6 55%, #db3d8c 100%)",
                       }
                     : undefined
                 }
@@ -985,7 +944,7 @@ export default function Landing() {
                     ? "Search grad fellowships, funding, GRE..."
                     : "Search scholarships, programs, internships..."
                 }
-                className="h-[28px] w-full rounded-full border border-[#8f9cae] bg-white pl-8 pr-[78px] text-[12px] text-[#1c2129] placeholder:text-[#7c8796] focus:border-[#157be6] focus:outline-none"
+                className="h-[28px] w-full rounded-full border border-[#8f9cae] bg-white pl-8 pr-[78px] text-[12px] text-[#1c2129] placeholder:text-[#7c8796] focus:border-[#f472b6] focus:outline-none"
                 style={{
                   boxShadow: "inset 0 1px 3px rgba(0,0,0,0.12)",
                 }}
@@ -996,8 +955,8 @@ export default function Landing() {
                 data-testid="button-search-options"
                 className={`absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium transition ${
                   activeFilterCount > 0
-                    ? "bg-[#e3f1ff] text-[#0b5ec4]"
-                    : "bg-[#f1f5f9] text-[#475569] hover:text-[#0b5ec4]"
+                    ? "bg-[#fdf0f6] text-[#c4327a]"
+                    : "bg-[#f1f5f9] text-[#475569] hover:text-[#c4327a]"
                 }`}
               >
                 <SlidersHorizontal className="h-2.5 w-2.5" />
@@ -1012,7 +971,7 @@ export default function Landing() {
                   className="absolute left-0 top-[calc(100%+6px)] z-50 w-[340px] sm:w-[410px] rounded-xl border border-[#9aa7b8] bg-white p-4 text-left shadow-[0_14px_34px_rgba(15,35,65,0.22)]"
                 >
                   <div className="mb-3 flex items-center justify-between border-b border-[#e5ebf2] pb-2">
-                    <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#0c5ec2]">
+                    <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#c4327a]">
                       Search & Eligibility Options
                     </span>
                     {activeFilterCount > 0 && (
@@ -1026,7 +985,7 @@ export default function Landing() {
                           setIncludeRefugeeCasework(false);
                           setIncludeImmigrantCasework(false);
                         }}
-                        className="text-[11px] font-medium text-[#64748b] hover:text-[#0b5ec4] hover:underline"
+                        className="text-[11px] font-medium text-[#64748b] hover:text-[#c4327a] hover:underline"
                       >
                         Reset
                       </button>
@@ -1050,14 +1009,14 @@ export default function Landing() {
                               onClick={() => setAgeRange(range)}
                               className={`rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium transition ${
                                 selected
-                                  ? "border-[#0d62c9] text-white shadow-sm"
+                                  ? "border-[#db3d8c] text-white shadow-sm"
                                   : "border-[#cbd5e1] bg-[#f8fafc] text-[#334155] hover:border-[#94a3b8]"
                               }`}
                               style={
                                 selected
                                   ? {
                                       background:
-                                        "linear-gradient(180deg, #52b7ff 0%, #157be6 55%, #0d62c9 100%)",
+                                        "linear-gradient(180deg, #ffbddf 0%, #f472b6 55%, #db3d8c 100%)",
                                     }
                                   : undefined
                               }
@@ -1083,7 +1042,7 @@ export default function Landing() {
                           data-testid="select-undergrad-field"
                           value={undergradField}
                           onChange={(e) => setUndergradField(e.target.value)}
-                          className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#157be6] focus:outline-none"
+                          className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#f472b6] focus:outline-none"
                         >
                           {UNDERGRAD_FIELDS.map((f) => (
                             <option key={f} value={f}>
@@ -1106,7 +1065,7 @@ export default function Landing() {
                             data-testid="select-field-of-study"
                             value={fieldOfStudy}
                             onChange={(e) => setFieldOfStudy(e.target.value)}
-                            className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#157be6] focus:outline-none"
+                            className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#f472b6] focus:outline-none"
                           >
                             {GRADUATE_FIELDS.map((f) => (
                               <option key={f} value={f}>
@@ -1128,7 +1087,7 @@ export default function Landing() {
                             data-testid="select-graduate-degree"
                             value={gradDegree}
                             onChange={(e) => setGradDegree(e.target.value)}
-                            className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#157be6] focus:outline-none"
+                            className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#f472b6] focus:outline-none"
                           >
                             {GRADUATE_DEGREES.map((deg) => (
                               <option key={deg} value={deg}>
@@ -1152,7 +1111,7 @@ export default function Landing() {
                             data-testid="checkbox-refugee-casework"
                             checked={includeRefugeeCasework}
                             onChange={(e) => setIncludeRefugeeCasework(e.target.checked)}
-                            className="h-3.5 w-3.5 rounded border-[#94a3b8] accent-[#157be6]"
+                            className="h-3.5 w-3.5 rounded border-[#94a3b8] accent-[#f472b6]"
                           />
                           <span>Refugee Asylum Casework Services</span>
                         </label>
@@ -1162,7 +1121,7 @@ export default function Landing() {
                             data-testid="checkbox-immigrant-casework"
                             checked={includeImmigrantCasework}
                             onChange={(e) => setIncludeImmigrantCasework(e.target.checked)}
-                            className="h-3.5 w-3.5 rounded border-[#94a3b8] accent-[#157be6]"
+                            className="h-3.5 w-3.5 rounded border-[#94a3b8] accent-[#f472b6]"
                           />
                           <span>Immigrant Casework Services</span>
                         </label>
@@ -1197,7 +1156,7 @@ export default function Landing() {
 
             {/* Resume Upload Pill */}
             {resumeDoc ? (
-              <span className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#157be6]/40 bg-[#e8f4ff] px-2.5 text-[11.5px] font-medium text-[#0c56b0]">
+              <span className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#f472b6]/40 bg-[#fff0f7] px-2.5 text-[11.5px] font-medium text-[#b53072]">
                 <FileText className="h-3 w-3 shrink-0" />
                 <span className="max-w-[100px] truncate">{resumeDoc.fileName}</span>
                 <button
@@ -1214,9 +1173,9 @@ export default function Landing() {
                 type="button"
                 data-testid="button-upload-resume"
                 onClick={() => resumeInputRef.current?.click()}
-                className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#96a3b3] px-2.5 text-[11.5px] font-medium text-[#2c3440] hover:text-[#0b5ec4] transition"
+                className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#96a3b3] px-2.5 text-[11.5px] font-medium text-[#2c3440] hover:text-[#c4327a] transition"
                 style={{
-                  background: "linear-gradient(180deg, #ffffff 0%, #e4eaf2 100%)",
+                  background: "linear-gradient(180deg, #ffffff 0%, #f6e7f0 100%)",
                 }}
               >
                 <Upload className="h-3 w-3" />
@@ -1226,7 +1185,7 @@ export default function Landing() {
 
             {/* Transcript Upload Pill */}
             {transcriptDoc ? (
-              <span className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#157be6]/40 bg-[#e8f4ff] px-2.5 text-[11.5px] font-medium text-[#0c56b0]">
+              <span className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#f472b6]/40 bg-[#fff0f7] px-2.5 text-[11.5px] font-medium text-[#b53072]">
                 <FileText className="h-3 w-3 shrink-0" />
                 <span className="max-w-[100px] truncate">{transcriptDoc.fileName}</span>
                 <button
@@ -1243,9 +1202,9 @@ export default function Landing() {
                 type="button"
                 data-testid="button-upload-transcript"
                 onClick={() => transcriptInputRef.current?.click()}
-                className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#96a3b3] px-2.5 text-[11.5px] font-medium text-[#2c3440] hover:text-[#0b5ec4] transition"
+                className="inline-flex h-[28px] items-center gap-1 rounded-full border border-[#96a3b3] px-2.5 text-[11.5px] font-medium text-[#2c3440] hover:text-[#c4327a] transition"
                 style={{
-                  background: "linear-gradient(180deg, #ffffff 0%, #e4eaf2 100%)",
+                  background: "linear-gradient(180deg, #ffffff 0%, #f6e7f0 100%)",
                 }}
               >
                 <Upload className="h-3 w-3" />
@@ -1261,9 +1220,9 @@ export default function Landing() {
               className="inline-flex h-[28px] items-center gap-1.5 rounded-full px-3.5 text-[11.5px] font-semibold text-white transition hover:brightness-105 disabled:opacity-65"
               style={{
                 background:
-                  "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
+                  "linear-gradient(180deg, #ffc4e3 0%, #f472b6 52%, #db3d8c 100%)",
                 boxShadow:
-                  "0 2px 6px rgba(13, 98, 201, 0.35), inset 0 1px 1px rgba(255,255,255,0.75)",
+                  "0 2px 6px rgba(219, 61, 140, 0.35), inset 0 1px 1px rgba(255,255,255,0.75)",
               }}
             >
               {analyzeInsights.isPending ? (
@@ -1283,26 +1242,26 @@ export default function Landing() {
 
         {/* Dynamic Icon Tabs — automatically opened when Resume + Transcript are uploaded */}
         {tabsOpen && (
-          <div className="w-full border-b border-[#9ea7b3] bg-[#f4f7fb] pt-2">
+          <div className="w-full border-b border-[#d4b8c8] bg-[#f4f7fb] pt-2">
             <div className="mx-auto flex max-w-[1160px] items-end gap-1 overflow-x-auto px-3">
               {/* Home Tab */}
               <button
                 type="button"
                 onClick={() => setActiveTab("home")}
                 data-testid="dynamic-tab-home"
-                className={`flex h-[32px] shrink-0 items-center gap-1.5 rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-3 text-[12px] transition ${
+                className={`flex h-[32px] shrink-0 items-center gap-1.5 rounded-t-[8px] border border-b-0 border-[#d4b8c8] px-3 text-[12px] transition ${
                   activeTab === "home"
-                    ? "font-semibold text-[#0b5ec4]"
-                    : "font-medium text-[#2c3440] hover:text-[#0b5ec4]"
+                    ? "font-semibold text-[#c4327a]"
+                    : "font-medium text-[#2c3440] hover:text-[#c4327a]"
                 }`}
                 style={{
                   background:
                     activeTab === "home"
-                      ? "linear-gradient(180deg, #ffffff 0%, #f2f7fd 48%, #dde9f8 52%, #ffffff 100%)"
+                      ? "linear-gradient(180deg, #ffffff 0%, #fff2f8 48%, #f8dce9 52%, #ffffff 100%)"
                       : "linear-gradient(180deg, #fcfdff 0%, #e7ecf2 48%, #cfd7e2 52%, #dfe5ee 100%)",
                   boxShadow:
                     activeTab === "home"
-                      ? "inset 0 1px 0 #ffffff, inset 0 2px 0 rgba(21, 123, 230, 0.25)"
+                      ? "inset 0 1px 0 #ffffff, inset 0 2px 0 rgba(244, 114, 182, 0.28)"
                       : "inset 0 1px 0 rgba(255,255,255,0.9)",
                 }}
               >
@@ -1334,17 +1293,17 @@ export default function Landing() {
                       }
                     }}
                     data-testid={`dynamic-tab-${service.id}`}
-                    className={`flex h-[32px] shrink-0 items-center gap-1.5 rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2.5 text-[12px] transition ${
+                    className={`flex h-[32px] shrink-0 items-center gap-1.5 rounded-t-[8px] border border-b-0 border-[#d4b8c8] px-2.5 text-[12px] transition ${
                       isActive
-                        ? "font-semibold text-[#0b5ec4]"
-                        : "font-medium text-[#2c3440] hover:text-[#0b5ec4]"
+                        ? "font-semibold text-[#c4327a]"
+                        : "font-medium text-[#2c3440] hover:text-[#c4327a]"
                     }`}
                     style={{
                       background: isActive
-                        ? "linear-gradient(180deg, #ffffff 0%, #f2f7fd 48%, #dde9f8 52%, #ffffff 100%)"
+                        ? "linear-gradient(180deg, #ffffff 0%, #fff2f8 48%, #f8dce9 52%, #ffffff 100%)"
                         : "linear-gradient(180deg, #fcfdff 0%, #e7ecf2 48%, #cfd7e2 52%, #dfe5ee 100%)",
                       boxShadow: isActive
-                        ? "inset 0 1px 0 #ffffff, inset 0 2px 0 rgba(21, 123, 230, 0.25)"
+                        ? "inset 0 1px 0 #ffffff, inset 0 2px 0 rgba(244, 114, 182, 0.28)"
                         : "inset 0 1px 0 rgba(255,255,255,0.9)",
                     }}
                   >
@@ -1356,7 +1315,7 @@ export default function Landing() {
                     </span>
                     <span className="whitespace-nowrap">{service.shortLabel}</span>
                     {count > 0 && (
-                      <span className="rounded-full bg-[#157be6]/15 px-1.5 py-0.2 text-[10px] font-semibold text-[#0b5ec4]">
+                      <span className="rounded-full bg-[#f472b6]/15 px-1.5 py-0.2 text-[10px] font-semibold text-[#c4327a]">
                         {count}
                       </span>
                     )}
@@ -1396,7 +1355,7 @@ export default function Landing() {
 
           {/* Desktop: true circular orbit hugging the central disc */}
           <div className="relative mt-1 hidden lg:flex h-[425px] w-[760px] items-center justify-center">
-            <AquaSpiralDisc />
+            <AquaBabyPinkStarDisc />
             {SERVICES.map((service, idx) => {
               const anglesDeg = [-130, -163, 163, 130, -50, -17, 17, 50];
               const rad = (anglesDeg[idx] * Math.PI) / 180;
@@ -1422,7 +1381,7 @@ export default function Landing() {
 
           {/* Mobile / Tablet fallback */}
           <div className="mt-4 flex flex-col items-center gap-6 lg:hidden w-full">
-            <AquaSpiralDisc />
+            <AquaBabyPinkStarDisc />
             <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
               {SERVICES.map((service) => (
                 <ServiceBubble
@@ -1440,8 +1399,8 @@ export default function Landing() {
         <main className="mx-auto w-full max-w-[980px] flex-1 px-4 py-7 sm:px-6">
           {/* Applicant Profile Synthesis Banner */}
           {insights && (
-            <div className="mb-6 rounded-2xl border border-[#cfe2f7] bg-[#f2f8ff] p-4 shadow-sm">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#0c5ec2]">
+            <div className="mb-6 rounded-2xl border border-[#f7c9e0] bg-[#fff2f8] p-4 shadow-sm">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#c4327a]">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>
                   {insights.applicantLevel === "graduate"
@@ -1468,7 +1427,7 @@ export default function Landing() {
           {/* Loading State while AI analyzes the uploaded Resume & Transcript */}
           {analyzeInsights.isPending && (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-[#cfd7e2] bg-[#f8fafd] px-6 py-16 text-center">
-              <Loader2 className="h-8 w-8 animate-spin text-[#157be6]" />
+              <Loader2 className="h-8 w-8 animate-spin text-[#f472b6]" />
               <h2
                 className="mt-4 text-3xl text-[#141921]"
                 style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
@@ -1505,7 +1464,7 @@ export default function Landing() {
                       <Icon className="h-7 w-7 text-white" />
                     </span>
                     <div>
-                      <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#0c5ec2]">
+                      <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#c4327a]">
                         {isGrad ? "Graduate Recommendations" : "Undergraduate Recommendations"}
                       </p>
                       <h1
@@ -1532,9 +1491,9 @@ export default function Landing() {
                         className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold text-white shadow-sm transition hover:brightness-105"
                         style={{
                           background:
-                            "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
+                            "linear-gradient(180deg, #ffc4e3 0%, #f472b6 52%, #db3d8c 100%)",
                           boxShadow:
-                            "0 3px 8px rgba(13, 98, 201, 0.35), inset 0 1px 1px rgba(255,255,255,0.7)",
+                            "0 3px 8px rgba(219, 61, 140, 0.35), inset 0 1px 1px rgba(255,255,255,0.7)",
                         }}
                       >
                         <PenTool className="h-3.5 w-3.5" />
@@ -1590,7 +1549,7 @@ export default function Landing() {
                               <p className="text-[13.5px] leading-relaxed text-[#334155]">
                                 {rec.fitReason}
                               </p>
-                              <p className="text-[12.5px] font-medium text-[#0c5ec2]">
+                              <p className="text-[12.5px] font-medium text-[#c4327a]">
                                 Next step: {rec.nextStep}
                               </p>
                             </div>
@@ -1610,7 +1569,7 @@ export default function Landing() {
                                   className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-sm transition hover:brightness-105 disabled:opacity-60"
                                   style={{
                                     background:
-                                      "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
+                                      "linear-gradient(180deg, #ffc4e3 0%, #f472b6 52%, #db3d8c 100%)",
                                   }}
                                 >
                                   <PenTool className="h-3.5 w-3.5" />
@@ -1646,7 +1605,7 @@ export default function Landing() {
                           className="rounded-2xl border border-[#cfd7e2] bg-white p-5 shadow-sm"
                         >
                           <div className="flex items-start gap-2.5">
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1b8ef2]" />
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#f472b6]" />
                             <div>
                               <h3
                                 className="text-xl text-[#111827]"
@@ -1749,7 +1708,7 @@ export default function Landing() {
                   </p>
                   {highlights.map((item) => (
                     <div key={item.name} className="flex items-start gap-2 text-[12.5px]">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1b8ef2]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#f472b6]" />
                       <div>
                         <span className="font-semibold text-[#1e293b]">{item.name}: </span>
                         <span className="text-[#475569]">{item.detail}</span>
@@ -1770,9 +1729,9 @@ export default function Landing() {
                       className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-medium text-white shadow-sm transition hover:brightness-105"
                       style={{
                         background:
-                          "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
+                          "linear-gradient(180deg, #ffc4e3 0%, #f472b6 52%, #db3d8c 100%)",
                         boxShadow:
-                          "0 3px 8px rgba(13, 98, 201, 0.35), inset 0 1px 1px rgba(255,255,255,0.7)",
+                          "0 3px 8px rgba(219, 61, 140, 0.35), inset 0 1px 1px rgba(255,255,255,0.7)",
                       }}
                     >
                       <PenTool className="h-3.5 w-3.5" />
@@ -1787,9 +1746,9 @@ export default function Landing() {
                     className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-medium text-white shadow-sm transition hover:brightness-105 disabled:opacity-60"
                     style={{
                       background:
-                        "linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%)",
+                        "linear-gradient(180deg, #ffc4e3 0%, #f472b6 52%, #db3d8c 100%)",
                       boxShadow:
-                        "0 3px 8px rgba(13, 98, 201, 0.35), inset 0 1px 1px rgba(255,255,255,0.7)",
+                        "0 3px 8px rgba(219, 61, 140, 0.35), inset 0 1px 1px rgba(255,255,255,0.7)",
                     }}
                   >
                     <MessagesSquare className="h-3.5 w-3.5" />

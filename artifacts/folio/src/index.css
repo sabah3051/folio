@@ -62,50 +62,50 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* 2001 Apple Aqua Theme */
+/* 2001 Apple Aqua Baby-Pink Theme */
 :root {
-  --button-outline: rgba(13, 98, 201, 0.16);
-  --badge-outline: rgba(13, 98, 201, 0.12);
+  --button-outline: rgba(219, 61, 140, 0.18);
+  --badge-outline: rgba(219, 61, 140, 0.14);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(21, 123, 230, 0.04);
-  --elevate-2: rgba(21, 123, 230, 0.09);
+  --elevate-1: rgba(244, 114, 182, 0.05);
+  --elevate-2: rgba(244, 114, 182, 0.11);
 
-  --ink: 215 24% 16%;
-  --paper: 214 33% 98%;
-  --ember: 211 83% 49%;
+  --ink: 330 18% 16%;
+  --paper: 330 45% 98%;
+  --ember: 330 81% 60%;
   --sage: 142 56% 36%;
   --gold: 38 86% 48%;
 
   --background: 0 0% 100%;
-  --foreground: 215 24% 16%;
-  --border: 214 22% 82%;
-  --card: 210 40% 99%;
-  --card-foreground: 215 24% 16%;
-  --card-border: 214 22% 82%;
-  --sidebar: 214 32% 95%;
-  --sidebar-foreground: 215 24% 18%;
-  --sidebar-border: 214 22% 80%;
-  --sidebar-primary: 211 83% 49%;
+  --foreground: 330 18% 16%;
+  --border: 330 22% 84%;
+  --card: 330 45% 99%;
+  --card-foreground: 330 18% 16%;
+  --card-border: 330 22% 84%;
+  --sidebar: 330 35% 96%;
+  --sidebar-foreground: 330 18% 18%;
+  --sidebar-border: 330 22% 82%;
+  --sidebar-primary: 330 81% 60%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 211 80% 94%;
-  --sidebar-accent-foreground: 211 83% 38%;
-  --sidebar-ring: 211 83% 49%;
+  --sidebar-accent: 330 80% 95%;
+  --sidebar-accent-foreground: 330 62% 45%;
+  --sidebar-ring: 330 81% 60%;
   --popover: 0 0% 100%;
-  --popover-foreground: 215 24% 16%;
-  --popover-border: 214 22% 80%;
-  --primary: 211 83% 49%;
+  --popover-foreground: 330 18% 16%;
+  --popover-border: 330 22% 82%;
+  --primary: 330 81% 60%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 214 28% 93%;
-  --secondary-foreground: 215 24% 20%;
-  --muted: 214 28% 95%;
-  --muted-foreground: 215 16% 44%;
-  --accent: 211 83% 49%;
+  --secondary: 330 28% 94%;
+  --secondary-foreground: 330 18% 20%;
+  --muted: 330 28% 96%;
+  --muted-foreground: 330 14% 45%;
+  --accent: 330 81% 60%;
   --accent-foreground: 0 0% 100%;
   --destructive: 350 72% 48%;
   --destructive-foreground: 0 0% 100%;
-  --input: 214 20% 74%;
-  --ring: 211 83% 49%;
-  --chart-1: 211 83% 49%;
+  --input: 330 20% 76%;
+  --ring: 330 81% 60%;
+  --chart-1: 330 81% 60%;
   --chart-2: 142 56% 38%;
   --chart-3: 38 86% 48%;
   --chart-4: 262 66% 54%;
@@ -135,7 +135,7 @@
 @layer base {
   * { @apply border-border; }
   body { @apply font-sans antialiased bg-background text-foreground; }
-  ::selection { background: rgba(21, 123, 230, 0.2); }
+  ::selection { background: rgba(244, 114, 182, 0.24); }
 }
 
 .font-display { font-family: 'EB Garamond', Georgia, serif; }
@@ -143,24 +143,24 @@
 .ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 35px, hsl(var(--border) / 0.55) 35px, hsl(var(--border) / 0.55) 36px); }
 
 .aqua-btn {
-  background: linear-gradient(180deg, #52b7ff 0%, #157be6 52%, #0d62c9 100%);
-  box-shadow: 0 2px 7px rgba(13, 98, 201, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.78);
-  border: 1px solid #0b56b3;
+  background: linear-gradient(180deg, #ffc4e3 0%, #f472b6 52%, #db3d8c 100%);
+  box-shadow: 0 2px 7px rgba(219, 61, 140, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.82);
+  border: 1px solid #c4327a;
   color: #ffffff;
 }
 .aqua-btn:hover {
-  filter: brightness(1.05);
+  filter: brightness(1.04);
 }
 
 .aqua-btn-silver {
-  background: linear-gradient(180deg, #ffffff 0%, #eef2f7 48%, #dce3ed 52%, #e8edf4 100%);
-  box-shadow: 0 1px 3px rgba(20, 35, 55, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  border: 1px solid #9ea7b3;
-  color: #26303d;
+  background: linear-gradient(180deg, #ffffff 0%, #fbf2f7 48%, #f0dde8 52%, #f8eaf2 100%);
+  box-shadow: 0 1px 3px rgba(140, 45, 95, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  border: 1px solid #cfa8be;
+  color: #3b2935;
 }
 .aqua-btn-silver:hover {
-  color: #0b5ec4;
-  border-color: #7d8ea3;
+  color: #c4327a;
+  border-color: #b583a0;
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

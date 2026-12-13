@@ -17,8 +17,8 @@ export const STATUS_META: Record<string, { label: string; dot: string; chip: str
   },
   drafting: {
     label: "Drafting",
-    dot: "bg-[#157be6]",
-    chip: "bg-[#e8f4ff] text-[#0c56b0] border border-[#b4d7fa]",
+    dot: "bg-[#f472b6]",
+    chip: "bg-[#fff0f7] text-[#b53072] border border-[#f7bddb]",
   },
   revising: {
     label: "Revising",
@@ -42,7 +42,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
 };
 
 export const PERSONA_META: Record<string, { label: string; role: string; mono: string; tint: string }> = {
-  counselor: { label: "College Counselor", role: "Lists, fit, strategy", mono: "Co", tint: "bg-[#157be6]" },
+  counselor: { label: "College Counselor", role: "Lists, fit, strategy", mono: "Co", tint: "bg-[#f472b6]" },
   caseworker: { label: "Application Caseworker", role: "Deadlines, aid, logistics", mono: "Ca", tint: "bg-[#1f9e44]" },
   essayist: { label: "Personal Statement Essayist", role: "Voice, story, craft", mono: "Es", tint: "bg-[#6d42d9]" },
 };
@@ -59,9 +59,9 @@ export function StatusChip({ status }: { status: string }) {
 
 export function PageHeader({ eyebrow, title, children }: { eyebrow: string; title: ReactNode; children?: ReactNode }) {
   return (
-    <header className="rise mb-7 flex flex-col gap-4 border-b border-[#d5dde8] pb-5 md:flex-row md:items-end md:justify-between">
+    <header className="rise mb-7 flex flex-col gap-4 border-b border-[#e8d5e0] pb-5 md:flex-row md:items-end md:justify-between">
       <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#0c5ec2]">{eyebrow}</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#c4327a]">{eyebrow}</p>
         <h1 className="font-display mt-1 text-4xl font-normal leading-[1.04] tracking-[-0.02em] text-[#11151b] md:text-[46px]">
           {title}
         </h1>
@@ -90,8 +90,8 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry: ()
 
 export function EmptyState({ title, body, action, mark }: { title: string; body: string; action?: ReactNode; mark?: string }) {
   return (
-    <div className="rise relative overflow-hidden rounded-xl border border-[#c6d0de] bg-[#f8fafd] px-8 py-14 text-center shadow-sm">
-      <span className="font-display pointer-events-none absolute -right-4 -top-10 select-none text-[10rem] italic leading-none text-[#157be6]/8">{mark ?? "f."}</span>
+    <div className="rise relative overflow-hidden rounded-xl border border-[#e3cdd9] bg-[#fff9fc] px-8 py-14 text-center shadow-sm">
+      <span className="font-display pointer-events-none absolute -right-4 -top-10 select-none text-[10rem] italic leading-none text-[#f472b6]/12">{mark ?? "f."}</span>
       <p className="font-display text-2xl text-[#141921]">{title}</p>
       <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{body}</p>
       {action && <div className="mt-6 flex justify-center">{action}</div>}
@@ -106,9 +106,9 @@ export const btnEmber =
 export const btnGhost =
   "aqua-btn-silver inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-50";
 export const field =
-  "w-full rounded-lg border border-[#a8b5c5] bg-white px-3 py-2 text-sm text-[#1c2129] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] outline-none transition focus:border-[#157be6] focus:ring-2 focus:ring-[#157be6]/20";
+  "w-full rounded-lg border border-[#d4b8c8] bg-white px-3 py-2 text-sm text-[#1c2129] shadow-[inset_0_1px_2px_rgba(140,45,95,0.08)] outline-none transition focus:border-[#f472b6] focus:ring-2 focus:ring-[#f472b6]/25";
 export const labelCls =
-  "mb-1.5 block font-mono text-[10px] uppercase tracking-[0.16em] text-[#5c6775]";
+  "mb-1.5 block font-mono text-[10px] uppercase tracking-[0.16em] text-[#7a5d6d]";
 
 export function fmtDate(d: string | null | undefined, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) {
   if (!d) return "";
