@@ -1,93 +1,113 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutGrid, PenLine, MessagesSquare, ListChecks, UserRound, Menu, X } from "lucide-react";
-import { useGetStudentProfile } from "@workspace/api-client-react";
+import { ArrowRight } from "lucide-react";
+import { useGetDashboardSummary } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { href: "/", label: "Homepage", icon: LayoutGrid, n: "01" },
-  { href: "/essays", label: "Essay Studio", icon: PenLine, n: "02" },
-  { href: "/counselor", label: "Counselor", icon: MessagesSquare, n: "03" },
-  { href: "/caseworker", label: "Caseworker", icon: ListChecks, n: "04" },
-  { href: "/profile", label: "Profile", icon: UserRound, n: "05" },
+const TOP_TABS = [
+  { href: "/", label: "Homepage" },
+  { href: "/essays", label: "Essay Studio" },
+  { href: "/counselor", label: "Counselor" },
+  { href: "/caseworker", label: "Caseworker" },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  const [open, setOpen] = useState(false);
-  const { data: profile } = useGetStudentProfile();
-  const initials = (profile?.fullName ?? "").split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase() || "F";
+  const { data: summary } = useGetDashboardSummary();
 
-  const isActive = (h: string) => (h === "/" ? location === "/" : location.startsWith(h));
+  const isActive = (href: string) =>
+    href === "/" ? location === "/" : location.startsWith(href);
 
-  const nav = (
-    <nav className="flex flex-col gap-1">
-      {NAV.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          onClick={() => setOpen(false)}
-          data-testid={`link-nav-${item.label.toLowerCase().replace(/\s/g, "-")}`}
-          className={cn(
-            "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition",
-            isActive(item.href) ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground/65 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
-          )}
-        >
-          <span className={cn("absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-sidebar-primary transition-opacity", isActive(item.href) ? "opacity-100" : "opacity-0")} />
-          <item.icon className="h-4 w-4" />
-          <span className="flex-1">{item.label}</span>
-          <span className="font-mono text-[10px] opacity-40">{item.n}</span>
-        </Link>
-      ))}
-    </nav>
-  );
-
-  const brand = (
-    <Link href="/" className="flex items-baseline gap-1" data-testid="link-home">
-      <span className="font-display text-3xl italic text-sidebar-foreground">Folio</span>
-      <span className="h-2 w-2 rounded-full bg-sidebar-primary" />
-    </Link>
-  );
-
-  const footer = (
-    <Link href="/profile" className="flex items-center gap-3 rounded-xl border border-sidebar-border p-3 transition hover:bg-sidebar-accent/50" data-testid="link-profile-card">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sidebar-primary font-display text-sm text-sidebar-primary-foreground">{initials}</span>
-      <span className="min-w-0">
-        <span className="block truncate text-sm text-sidebar-foreground">{profile?.fullName || "Your profile"}</span>
-        <span className="block font-mono text-[10px] uppercase tracking-widest text-sidebar-foreground/50">Class of {profile?.graduationYear ?? "—"}</span>
-      </span>
-    </Link>
-  );
+  const todayFormatted = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date());
 
   return (
-    <div className="flex min-h-[100dvh]">
-      <aside className="sticky top-0 hidden h-[100dvh] w-64 shrink-0 flex-col justify-between bg-sidebar p-5 md:flex">
-        <div className="space-y-10">
-          <div>
-            {brand}
-            <p className="mt-1 text-xs text-sidebar-foreground/50">A desk for your applications.</p>
-          </div>
-          {nav}
+    <div className="flex min-h-[100dvh] flex-col bg-white text-[#1c2129]">
+      {/* Classic 2001 Apple Aqua Tabbed Header (identical to Homepage) */}
+      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-sm pt-2 border-b border-[#9ea7b3] shadow-[0_2px_5px_rgba(0,0,0,0.06)]">
+        <div className="mx-auto max-w-[960px] px-3">
+          <nav
+            aria-label="Primary navigation"
+            className="grid grid-cols-2 sm:grid-cols-4 gap-[2px]"
+          >
+            {TOP_TABS.map((tab) => {
+              const active = isActive(tab.href);
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  data-testid={`link-nav-${tab.label.toLowerCase().replace(/\s/g, "-")}`}
+                  className={cn(
+                    "flex h-[32px] items-center justify-center rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2 text-[12.5px] transition",
+                    active
+                      ? "font-semibold text-[#0b5ec4]"
+                      : "font-medium text-[#2c3440] hover:text-[#0b5ec4]",
+                  )}
+                  style={{
+                    background: active
+                      ? "linear-gradient(180deg, #ffffff 0%, #f2f7fd 48%, #dde9f8 52%, #edf4fc 100%)"
+                      : "linear-gradient(180deg, #fcfdff 0%, #e7ecf2 48%, #cfd7e2 52%, #dfe5ee 100%)",
+                    boxShadow: active
+                      ? "inset 0 1px 0 #ffffff, inset 0 2px 0 rgba(21, 123, 230, 0.25)"
+                      : "inset 0 1px 0 rgba(255,255,255,0.9)",
+                  }}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
-        {footer}
-      </aside>
+      </header>
 
-      <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between bg-sidebar px-4 py-3 md:hidden">
-        {brand}
-        <button data-testid="button-menu" onClick={() => setOpen(!open)} className="text-sidebar-foreground">
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-      {open && (
-        <div className="fixed inset-x-0 top-14 z-40 space-y-4 bg-sidebar p-4 md:hidden">
-          {nav}
-          {footer}
-        </div>
-      )}
-
-      <main key={location.split("/")[1]} className="rise min-w-0 flex-1 px-5 pb-16 pt-20 md:px-10 md:pt-10 lg:px-14">
-        <div className="mx-auto max-w-6xl">{children}</div>
+      {/* Main Content Area */}
+      <main
+        key={location.split("/")[1]}
+        className="rise min-w-0 flex-1 px-4 pb-12 pt-8 sm:px-6 md:px-10"
+      >
+        <div className="mx-auto max-w-[980px]">{children}</div>
       </main>
+
+      {/* Classic 2001 Bottom Status Bar */}
+      <footer className="mx-auto w-full max-w-[960px] px-4 pb-4">
+        <div className="mb-1 text-right text-[11px] text-[#8a94a2]">
+          {todayFormatted}
+        </div>
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#96a4b8] px-3 py-1.5 text-[12px]"
+          style={{
+            background: "linear-gradient(180deg, #f6f9fc 0%, #e4ebf4 100%)",
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <span
+              className="rounded-[3px] px-2 py-0.5 text-[11px] font-semibold text-white"
+              style={{
+                background: "linear-gradient(180deg, #7498c6 0%, #4b72a6 100%)",
+              }}
+            >
+              Folio Desk
+            </span>
+            <span className="text-[#26303d]">
+              {summary
+                ? `${summary.totalEssays} essays (${summary.totalWordsWritten} words) · ${summary.completedTasks}/${summary.totalTasks} casework tasks done · Readiness ${summary.readinessScore}%`
+                : "Your personal undergraduate & graduate counselor, caseworker, and essayist."}
+            </span>
+          </div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 font-medium text-[#0b5ec4] hover:underline"
+          >
+            Back to Homepage
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 }

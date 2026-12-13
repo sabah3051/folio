@@ -10,10 +10,26 @@ export const ESSAY_TYPE_LABEL: Record<string, string> = {
 };
 
 export const STATUS_META: Record<string, { label: string; dot: string; chip: string }> = {
-  brainstorming: { label: "Brainstorming", dot: "bg-[hsl(var(--gold))]", chip: "bg-[hsl(var(--gold)/0.16)] text-[hsl(36_60%_30%)]" },
-  drafting: { label: "Drafting", dot: "bg-[hsl(var(--ember))]", chip: "bg-[hsl(var(--ember)/0.13)] text-[hsl(14_60%_38%)]" },
-  revising: { label: "Revising", dot: "bg-[hsl(200_35%_50%)]", chip: "bg-[hsl(200_35%_50%/0.14)] text-[hsl(200_40%_30%)]" },
-  polished: { label: "Polished", dot: "bg-[hsl(var(--sage))]", chip: "bg-[hsl(var(--sage)/0.16)] text-[hsl(152_30%_26%)]" },
+  brainstorming: {
+    label: "Brainstorming",
+    dot: "bg-[#d99000]",
+    chip: "bg-[#fff6dc] text-[#8a5800] border border-[#f0d07a]",
+  },
+  drafting: {
+    label: "Drafting",
+    dot: "bg-[#157be6]",
+    chip: "bg-[#e8f4ff] text-[#0c56b0] border border-[#b4d7fa]",
+  },
+  revising: {
+    label: "Revising",
+    dot: "bg-[#6d42d9]",
+    chip: "bg-[#f2ecff] text-[#4c24a8] border border-[#d0bfff]",
+  },
+  polished: {
+    label: "Polished",
+    dot: "bg-[#1f9e44]",
+    chip: "bg-[#e6f9ec] text-[#116b2b] border border-[#a9e5bb]",
+  },
 };
 
 export const CATEGORY_LABEL: Record<string, string> = {
@@ -26,9 +42,9 @@ export const CATEGORY_LABEL: Record<string, string> = {
 };
 
 export const PERSONA_META: Record<string, { label: string; role: string; mono: string; tint: string }> = {
-  counselor: { label: "College Counselor", role: "Lists, fit, strategy", mono: "Co", tint: "bg-[hsl(var(--sage))]" },
-  caseworker: { label: "Application Caseworker", role: "Deadlines, aid, logistics", mono: "Ca", tint: "bg-[hsl(var(--gold))]" },
-  essayist: { label: "Personal Statement Essayist", role: "Voice, story, craft", mono: "Es", tint: "bg-[hsl(var(--ember))]" },
+  counselor: { label: "College Counselor", role: "Lists, fit, strategy", mono: "Co", tint: "bg-[#157be6]" },
+  caseworker: { label: "Application Caseworker", role: "Deadlines, aid, logistics", mono: "Ca", tint: "bg-[#1f9e44]" },
+  essayist: { label: "Personal Statement Essayist", role: "Voice, story, craft", mono: "Es", tint: "bg-[#6d42d9]" },
 };
 
 export function StatusChip({ status }: { status: string }) {
@@ -43,10 +59,12 @@ export function StatusChip({ status }: { status: string }) {
 
 export function PageHeader({ eyebrow, title, children }: { eyebrow: string; title: ReactNode; children?: ReactNode }) {
   return (
-    <header className="rise mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <header className="rise mb-7 flex flex-col gap-4 border-b border-[#d5dde8] pb-5 md:flex-row md:items-end md:justify-between">
       <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--ember))]">{eyebrow}</p>
-        <h1 className="font-display mt-2 text-4xl font-light leading-[1.05] md:text-5xl">{title}</h1>
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#0c5ec2]">{eyebrow}</p>
+        <h1 className="font-display mt-1 text-4xl font-normal leading-[1.04] tracking-[-0.02em] text-[#11151b] md:text-[46px]">
+          {title}
+        </h1>
       </div>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}
     </header>
@@ -59,11 +77,11 @@ export function Skel({ className }: { className?: string }) {
 
 export function ErrorState({ message, onRetry }: { message?: string; onRetry: () => void }) {
   return (
-    <div className="rise mx-auto flex max-w-md flex-col items-center rounded-2xl border border-dashed border-[hsl(var(--destructive)/0.4)] bg-card p-10 text-center">
+    <div className="rise mx-auto flex max-w-md flex-col items-center rounded-xl border border-[#b7c2d0] bg-[#f8fafd] p-10 text-center shadow-sm">
       <AlertTriangle className="h-6 w-6 text-destructive" />
-      <p className="font-display mt-4 text-2xl">The page slipped out of the folder.</p>
+      <p className="font-display mt-4 text-2xl text-[#141921]">We couldn&apos;t load this page.</p>
       <p className="mt-2 text-sm text-muted-foreground">{message ?? "We couldn't reach your workspace. Nothing was lost."}</p>
-      <button data-testid="button-retry" onClick={onRetry} className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground transition hover:-translate-y-0.5">
+      <button data-testid="button-retry" onClick={onRetry} className={cn(btnPrimary, "mt-6")}>
         <RotateCw className="h-3.5 w-3.5" /> Try again
       </button>
     </div>
@@ -72,20 +90,25 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry: ()
 
 export function EmptyState({ title, body, action, mark }: { title: string; body: string; action?: ReactNode; mark?: string }) {
   return (
-    <div className="rise relative overflow-hidden rounded-2xl border border-dashed border-input bg-card/60 px-8 py-14 text-center">
-      <span className="font-display pointer-events-none absolute -right-4 -top-10 select-none text-[10rem] italic leading-none text-[hsl(var(--ember)/0.08)]">{mark ?? "f."}</span>
-      <p className="font-display text-2xl">{title}</p>
+    <div className="rise relative overflow-hidden rounded-xl border border-[#c6d0de] bg-[#f8fafd] px-8 py-14 text-center shadow-sm">
+      <span className="font-display pointer-events-none absolute -right-4 -top-10 select-none text-[10rem] italic leading-none text-[#157be6]/8">{mark ?? "f."}</span>
+      <p className="font-display text-2xl text-[#141921]">{title}</p>
       <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{body}</p>
       {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>
   );
 }
 
-export const btnPrimary = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-md transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none";
-export const btnEmber = "inline-flex items-center justify-center gap-2 rounded-full bg-[hsl(var(--ember))] px-5 py-2.5 text-sm font-medium text-[hsl(var(--accent-foreground))] shadow-md transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none";
-export const btnGhost = "inline-flex items-center justify-center gap-2 rounded-full border border-input bg-card px-4 py-2 text-sm transition hover:border-foreground/40 disabled:opacity-50";
-export const field = "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none transition focus:border-[hsl(var(--ember))] focus:ring-2 focus:ring-[hsl(var(--ember)/0.15)]";
-export const labelCls = "mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground";
+export const btnPrimary =
+  "aqua-btn inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition active:translate-y-[0.5px] disabled:opacity-50 disabled:pointer-events-none";
+export const btnEmber =
+  "aqua-btn inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition active:translate-y-[0.5px] disabled:opacity-50 disabled:pointer-events-none";
+export const btnGhost =
+  "aqua-btn-silver inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-50";
+export const field =
+  "w-full rounded-lg border border-[#a8b5c5] bg-white px-3 py-2 text-sm text-[#1c2129] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] outline-none transition focus:border-[#157be6] focus:ring-2 focus:ring-[#157be6]/20";
+export const labelCls =
+  "mb-1.5 block font-mono text-[10px] uppercase tracking-[0.16em] text-[#5c6775]";
 
 export function fmtDate(d: string | null | undefined, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) {
   if (!d) return "";
