@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { Layout } from '@/components/layout';
+import Landing from '@/pages/landing';
 import Dashboard from '@/pages/dashboard';
 import Essays from '@/pages/essays';
 import EssayEditor from '@/pages/essay-editor';
@@ -15,12 +16,12 @@ import Profile from '@/pages/profile';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
 
-function Router() {
+function WorkspaceRoutes() {
   return (
     <Layout>
       <RoutedErrorBoundary>
         <Switch>
-          <Route path="/" component={Dashboard} />
+          <Route path="/overview" component={Dashboard} />
           <Route path="/essays" component={Essays} />
           <Route path="/essays/:id" component={EssayEditor} />
           <Route path="/counselor" component={Counselor} />
@@ -30,6 +31,15 @@ function Router() {
         </Switch>
       </RoutedErrorBoundary>
     </Layout>
+  );
+}
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Landing} />
+      <Route component={WorkspaceRoutes} />
+    </Switch>
   );
 }
 
