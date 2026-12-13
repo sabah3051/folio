@@ -1391,7 +1391,7 @@ export default function Landing() {
           >
             The center of your
             <br />
-            {applicantLevel === "graduate" ? "graduate journey." : "college journey."}
+            academic journey.
           </h1>
 
           {/* Desktop: true circular orbit hugging the central disc */}
