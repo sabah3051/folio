@@ -862,15 +862,53 @@ export default function Landing() {
     : undefined;
 
   return (
-    <div className="min-h-[100dvh] bg-white text-[#1c2129] flex flex-col">
-      {/* Top Aqua Search + Resume & Transcript Upload Bar (no static tabs above) */}
-      <header className="sticky top-0 z-40 w-full bg-white">
+    <div
+      className="relative min-h-[100dvh] overflow-x-hidden text-[#1c2129] flex flex-col"
+      style={{
+        background:
+          "linear-gradient(125deg, #dff5e6 0%, #f3f7ee 28%, #fce6f1 58%, #e4f6ea 100%)",
+      }}
+    >
+      {/* Seamless Full-Bleed Soft & Blurry Green + Pink Mesh Blend */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div
-          className="w-full border-b border-[#d4b8c8]"
+          className="absolute -left-[10%] top-[5%] h-[85%] w-[68%] rounded-full blur-[130px]"
           style={{
             background:
-              "linear-gradient(180deg, #fff9fc 0%, #f5e6ef 55%, #ebd5e2 100%)",
-            boxShadow: "0 2px 5px rgba(0,0,0,0.08)",
+              "radial-gradient(ellipse at center, rgba(164, 229, 187, 0.58) 0%, rgba(196, 240, 211, 0.34) 50%, rgba(255,255,255,0) 78%)",
+          }}
+        />
+        <div
+          className="absolute -right-[10%] top-[10%] h-[85%] w-[68%] rounded-full blur-[135px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(252, 185, 220, 0.62) 0%, rgba(255, 214, 236, 0.36) 50%, rgba(255,255,255,0) 78%)",
+          }}
+        />
+        <div
+          className="absolute left-[18%] top-[34%] h-[58%] w-[64%] rounded-full blur-[140px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(255, 204, 230, 0.45) 0%, rgba(212, 244, 223, 0.35) 55%, rgba(255,255,255,0) 80%)",
+          }}
+        />
+        <div
+          className="absolute -bottom-[12%] left-[25%] h-[60%] w-[62%] rounded-full blur-[135px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(176, 234, 198, 0.52) 0%, rgba(253, 206, 230, 0.28) 55%, rgba(255,255,255,0) 80%)",
+          }}
+        />
+      </div>
+
+      {/* Top Aqua Search + Resume & Transcript Upload Bar (no static tabs above) */}
+      <header className="sticky top-0 z-40 w-full">
+        <div
+          className="w-full border-b border-[#d9c3cf]/80 backdrop-blur-md"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(247,235,242,0.72) 100%)",
+            boxShadow: "0 2px 8px rgba(120, 60, 95, 0.07)",
           }}
         >
           <form
@@ -1345,7 +1383,7 @@ export default function Landing() {
 
       {/* Main Content: Either the 2001 Apple Spiral Hub OR the Active Icon Tab Workspace */}
       {!tabsOpen || activeTab === "home" ? (
-        <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col items-center justify-center px-4 pt-3 pb-4 sm:pt-5">
+        <main className="relative z-10 mx-auto flex w-full max-w-[980px] flex-1 flex-col items-center justify-center px-4 pt-3 pb-4 sm:pt-5">
           <h1
             className="text-center text-[34px] sm:text-[42px] md:text-[46px] leading-[1.02] tracking-[-0.03em] text-[#11151b] font-medium select-none"
             style={{
@@ -1401,7 +1439,7 @@ export default function Landing() {
         </main>
       ) : (
         /* Personalized Full-Page Aqua Tab Workspace for the Active Icon */
-        <main className="mx-auto w-full max-w-[980px] flex-1 px-4 py-7 sm:px-6">
+        <main className="relative z-10 mx-auto w-full max-w-[980px] flex-1 px-4 py-7 sm:px-6">
           {/* Applicant Profile Synthesis Banner */}
           {insights && (
             <div className="mb-6 rounded-2xl border border-[#f7c9e0] bg-[#fff2f8] p-4 shadow-sm">
