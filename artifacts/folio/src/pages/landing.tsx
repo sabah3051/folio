@@ -1347,7 +1347,7 @@ export default function Landing() {
       {!tabsOpen || activeTab === "home" ? (
         <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col items-center justify-center px-4 pt-3 pb-4 sm:pt-5">
           <h1
-            className="text-center text-[34px] sm:text-[42px] md:text-[46px] leading-[1.02] tracking-[-0.03em] text-[#11151b] font-bold select-none"
+            className="text-center text-[34px] sm:text-[42px] md:text-[46px] leading-[1.02] tracking-[-0.03em] text-[#11151b] font-medium select-none"
             style={{
               fontFamily: "'EB Garamond', Georgia, serif",
               transform: "scaleX(0.9)",

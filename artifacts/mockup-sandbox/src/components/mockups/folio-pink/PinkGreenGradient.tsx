@@ -211,49 +211,41 @@ export function PinkGreenGradient() {
       style={{
         fontFamily: "'Inter', -apple-system, sans-serif",
         background:
-          "linear-gradient(135deg, #f3fbf4 0%, #fcf4f8 48%, #eef9f1 100%)",
+          "linear-gradient(125deg, #dff5e6 0%, #f3f7ee 28%, #fce6f1 58%, #e4f6ea 100%)",
       }}
     >
-      {/* Soft & Blurry Green + Pink Atmospheric Gradient Clouds */}
+      {/* Seamless Full-Bleed Soft & Blurry Green + Pink Mesh Blend */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        {/* Top-left soft sage / mint green cloud */}
+        {/* Flowing soft mint-sage wash sweeping across left-to-center */}
         <div
-          className="absolute -left-24 -top-20 h-[440px] w-[520px] rounded-full blur-[110px]"
+          className="absolute -left-[10%] top-[5%] h-[85%] w-[68%] rounded-full blur-[130px]"
           style={{
             background:
-              "radial-gradient(circle, rgba(167, 232, 189, 0.72) 0%, rgba(198, 243, 212, 0.35) 55%, rgba(255,255,255,0) 80%)",
+              "radial-gradient(ellipse at center, rgba(164, 229, 187, 0.58) 0%, rgba(196, 240, 211, 0.34) 50%, rgba(255,255,255,0) 78%)",
           }}
         />
-        {/* Top-right soft baby-pink cloud */}
+        {/* Flowing soft baby-pink wash sweeping across right-to-center */}
         <div
-          className="absolute -right-24 -top-12 h-[460px] w-[540px] rounded-full blur-[115px]"
+          className="absolute -right-[10%] top-[10%] h-[85%] w-[68%] rounded-full blur-[135px]"
           style={{
             background:
-              "radial-gradient(circle, rgba(251, 182, 216, 0.72) 0%, rgba(255, 214, 235, 0.38) 55%, rgba(255,255,255,0) 80%)",
+              "radial-gradient(ellipse at center, rgba(252, 185, 220, 0.62) 0%, rgba(255, 214, 236, 0.36) 50%, rgba(255,255,255,0) 78%)",
           }}
         />
-        {/* Bottom-left warm blush-pink cloud */}
+        {/* Mid-page cross-blended rose-blush ribbon for organic mixing */}
         <div
-          className="absolute -bottom-28 left-[10%] h-[420px] w-[520px] rounded-full blur-[120px]"
+          className="absolute left-[18%] top-[34%] h-[58%] w-[64%] rounded-full blur-[140px]"
           style={{
             background:
-              "radial-gradient(circle, rgba(253, 194, 224, 0.65) 0%, rgba(255, 224, 240, 0.3) 55%, rgba(255,255,255,0) 80%)",
+              "radial-gradient(ellipse at center, rgba(255, 204, 230, 0.45) 0%, rgba(212, 244, 223, 0.35) 55%, rgba(255,255,255,0) 80%)",
           }}
         />
-        {/* Bottom-right soft matcha / pistachio green cloud */}
+        {/* Soft lower-center pistachio glow merging into pink */}
         <div
-          className="absolute -bottom-24 right-[6%] h-[440px] w-[540px] rounded-full blur-[120px]"
+          className="absolute -bottom-[12%] left-[25%] h-[60%] w-[62%] rounded-full blur-[135px]"
           style={{
             background:
-              "radial-gradient(circle, rgba(158, 227, 184, 0.68) 0%, rgba(204, 245, 218, 0.32) 55%, rgba(255,255,255,0) 80%)",
-          }}
-        />
-        {/* Gentle luminous pearl halo behind center so crescent & star read crisply */}
-        <div
-          className="absolute left-1/2 top-1/2 h-[380px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[90px]"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.2) 65%, rgba(255,255,255,0) 100%)",
+              "radial-gradient(ellipse at center, rgba(176, 234, 198, 0.52) 0%, rgba(253, 206, 230, 0.28) 55%, rgba(255,255,255,0) 80%)",
           }}
         />
       </div>
@@ -375,7 +367,7 @@ export function PinkGreenGradient() {
       {/* Hero Composition */}
       <main className="relative z-10 mx-auto flex w-full max-w-[980px] flex-1 flex-col items-center justify-center px-4 py-4">
         <h1
-          className="text-center text-[44px] leading-[1.02] tracking-[-0.03em] text-[#11151b] font-bold select-none"
+          className="text-center text-[44px] leading-[1.02] tracking-[-0.03em] text-[#11151b] font-medium select-none"
           style={{
             fontFamily: "'EB Garamond', Georgia, serif",
             transform: "scaleX(0.9)",
