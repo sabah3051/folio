@@ -288,7 +288,6 @@ const TOP_TABS = [
   { label: "Essay Studio", href: "/essays" },
   { label: "Counselor", href: "/counselor" },
   { label: "Caseworker", href: "/caseworker" },
-  { label: "Profile", href: "/profile" },
 ];
 
 function buildContinuousSpiralPath(
@@ -660,34 +659,19 @@ export default function Landing() {
         <div className="mx-auto max-w-[960px] px-3">
           <nav
             aria-label="Primary navigation"
-            className="grid grid-cols-3 sm:grid-cols-6 gap-[2px]"
+            className="grid grid-cols-3 sm:grid-cols-5 gap-[2px]"
           >
             <Link
               href="/"
               data-testid="tab-home"
-              className="flex h-[32px] items-center justify-center rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2 transition"
+              className="flex h-[32px] items-center justify-center rounded-t-[8px] border border-b-0 border-[#9ea7b3] px-2 text-[12.5px] font-semibold text-[#0b5ec4] transition"
               style={{
                 background:
                   "linear-gradient(180deg, #ffffff 0%, #eef2f7 48%, #d7dfe9 52%, #e8edf4 100%)",
                 boxShadow: "inset 0 1px 0 rgba(255,255,255,0.95)",
               }}
             >
-              <svg viewBox="0 0 28 28" className="h-5 w-5" aria-hidden="true">
-                <defs>
-                  <linearGradient id="miniSpiral" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#6ed4ff" />
-                    <stop offset="55%" stopColor="#1480e3" />
-                    <stop offset="100%" stopColor="#07439c" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M 14 14 C 14 12, 17 12, 17.5 14 C 18.5 16.8, 15 19.5, 12 18.5 C 8 17.2, 7.5 11.5, 10.8 8.5 C 14.8 4.8, 21.5 6.2, 23 11.8 C 24.5 17.6, 19.8 24, 13 24 C 6.8 24, 3.5 18.5, 4.8 12.2"
-                  fill="none"
-                  stroke="url(#miniSpiral)"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                />
-              </svg>
+              Homepage
             </Link>
 
             {TOP_TABS.map((tab) => (
