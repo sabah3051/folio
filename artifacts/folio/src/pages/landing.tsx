@@ -239,7 +239,7 @@ function buildContinuousSpiralPath(
   return pts.join(" ");
 }
 
-const SPIRAL_PATH = buildContinuousSpiralPath(180, 180, 3.75, 130, 240);
+const SPIRAL_PATH = buildContinuousSpiralPath(180, 180, 5.4, 155, 360);
 
 function AquaSpiralDisc() {
   return (
@@ -253,10 +253,13 @@ function AquaSpiralDisc() {
       {/* Main glossy silver CD/disc */}
       <svg
         viewBox="0 0 360 360"
-        className="h-[250px] w-[250px] sm:h-[290px] sm:w-[290px] md:h-[316px] md:w-[316px] drop-shadow-[0_12px_20px_rgba(20,35,55,0.22)]"
+        className="h-[240px] w-[240px] sm:h-[280px] sm:w-[280px] md:h-[296px] md:w-[296px] drop-shadow-[0_12px_20px_rgba(20,35,55,0.22)]"
         aria-label="Folio Spiral Disc"
       >
         <defs>
+          <clipPath id="discInnerClip">
+            <circle cx="180" cy="180" r="159" />
+          </clipPath>
           {/* Silver CD surface */}
           <radialGradient id="discSurface" cx="42%" cy="32%" r="68%">
             <stop offset="0%" stopColor="#ffffff" />
@@ -300,14 +303,14 @@ function AquaSpiralDisc() {
         {/* Subtle inner rim */}
         <circle cx="180" cy="180" r="161" fill="none" stroke="#ffffff" strokeOpacity="0.9" strokeWidth="1.5" />
 
-        {/* Continuous Glossy Aqua Blue Spiral fully enclosed inside the disc */}
-        <g filter="url(#spiralShadow)">
+        {/* Continuous Glossy Aqua Blue Spiral filling the disc */}
+        <g clipPath="url(#discInnerClip)" filter="url(#spiralShadow)">
           {/* Outer dark Aqua outline */}
           <path
             d={SPIRAL_PATH}
             fill="none"
             stroke="#06347a"
-            strokeWidth="15.5"
+            strokeWidth="14"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -316,7 +319,7 @@ function AquaSpiralDisc() {
             d={SPIRAL_PATH}
             fill="none"
             stroke="url(#aquaSpiralMain)"
-            strokeWidth="12.5"
+            strokeWidth="11.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -325,10 +328,10 @@ function AquaSpiralDisc() {
             d={SPIRAL_PATH}
             fill="none"
             stroke="url(#aquaSpiralGloss)"
-            strokeWidth="4.8"
+            strokeWidth="4.2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            transform="translate(0, -2)"
+            transform="translate(0, -1.8)"
           />
         </g>
       </svg>
@@ -593,29 +596,40 @@ export default function Landing() {
         </h1>
 
         {/* Radial Disc + 8 Service Bubbles Layout */}
-        <div className="mt-3 sm:mt-4 grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
-          {/* Left 4 Bubbles */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-1 lg:gap-3.5">
-            {leftServices.map((service) => (
+        {/* Desktop: true circular orbit hugging the central disc */}
+        <div className="relative mt-2 hidden lg:flex h-[440px] w-[760px] items-center justify-center">
+          <AquaSpiralDisc />
+          {SERVICES.map((service, idx) => {
+            // 4 left arc angles, 4 right arc angles tightly orbiting the disc
+            const anglesDeg = [-130, -163, 163, 130, -50, -17, 17, 50];
+            const rad = (anglesDeg[idx] * Math.PI) / 180;
+            const rx = 262;
+            const ry = 202;
+            const x = Math.round(Math.cos(rad) * rx);
+            const y = Math.round(Math.sin(rad) * ry);
+            return (
+              <div
+                key={service.id}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                style={{ marginLeft: `${x}px`, marginTop: `${y}px` }}
+              >
+                <ServiceBubble
+                  service={{ ...service, offsetClass: "" }}
+                  onSelect={setActiveService}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Mobile / Tablet fallback */}
+        <div className="mt-4 flex flex-col items-center gap-6 lg:hidden w-full">
+          <AquaSpiralDisc />
+          <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
+            {SERVICES.map((service) => (
               <ServiceBubble
                 key={service.id}
-                service={service}
-                onSelect={setActiveService}
-              />
-            ))}
-          </div>
-
-          {/* Center Silver Disc with Aqua Spiral */}
-          <div className="order-first lg:order-none py-1">
-            <AquaSpiralDisc />
-          </div>
-
-          {/* Right 4 Bubbles */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-1 lg:gap-3.5">
-            {rightServices.map((service) => (
-              <ServiceBubble
-                key={service.id}
-                service={service}
+                service={{ ...service, offsetClass: "" }}
                 onSelect={setActiveService}
               />
             ))}
