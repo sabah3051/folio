@@ -7,7 +7,6 @@ import NotFound from '@/pages/not-found';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { Layout } from '@/components/layout';
 import Landing from '@/pages/landing';
-import Dashboard from '@/pages/dashboard';
 import Essays from '@/pages/essays';
 import EssayEditor from '@/pages/essay-editor';
 import Counselor from '@/pages/counselor';
@@ -21,7 +20,6 @@ function WorkspaceRoutes() {
     <Layout>
       <RoutedErrorBoundary>
         <Switch>
-          <Route path="/overview" component={Dashboard} />
           <Route path="/essays" component={Essays} />
           <Route path="/essays/:id" component={EssayEditor} />
           <Route path="/counselor" component={Counselor} />

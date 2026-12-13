@@ -5,7 +5,7 @@ import { useGetStudentProfile } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/overview", label: "Overview", icon: LayoutGrid, n: "01" },
+  { href: "/", label: "Homepage", icon: LayoutGrid, n: "01" },
   { href: "/essays", label: "Essay Studio", icon: PenLine, n: "02" },
   { href: "/counselor", label: "Counselor", icon: MessagesSquare, n: "03" },
   { href: "/caseworker", label: "Caseworker", icon: ListChecks, n: "04" },

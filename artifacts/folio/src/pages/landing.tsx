@@ -284,7 +284,6 @@ const SERVICES: ServiceItem[] = [
 ];
 
 const TOP_TABS = [
-  { label: "Overview", href: "/overview" },
   { label: "Essay Studio", href: "/essays" },
   { label: "Counselor", href: "/counselor" },
   { label: "Caseworker", href: "/caseworker" },
@@ -659,7 +658,7 @@ export default function Landing() {
         <div className="mx-auto max-w-[960px] px-3">
           <nav
             aria-label="Primary navigation"
-            className="grid grid-cols-3 sm:grid-cols-5 gap-[2px]"
+            className="grid grid-cols-2 sm:grid-cols-4 gap-[2px]"
           >
             <Link
               href="/"
@@ -978,10 +977,10 @@ export default function Landing() {
             </span>
           </div>
           <Link
-            href="/overview"
+            href="/essays"
             className="inline-flex items-center gap-1 font-medium text-[#0b5ec4] hover:underline"
           >
-            Open Full Workspace
+            Open Essay Studio
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
