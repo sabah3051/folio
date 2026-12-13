@@ -21,6 +21,7 @@ import {
   Loader2,
   Home,
   ArrowRight,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   useCreateCounselorSession,
@@ -296,6 +297,31 @@ const SERVICES: ServiceItem[] = [
 
 const SESSION_STORAGE_KEY = "folio_uploaded_insights_v1";
 
+const AGE_RANGES = ["Any", "Under 16", "16–18", "19–22", "23–29", "30+"] as const;
+
+const STUDY_FIELDS = [
+  "Any",
+  "STEM & Engineering",
+  "Computer Science & Data",
+  "Medicine & Health",
+  "Law & Public Policy",
+  "Business & Economics",
+  "Humanities & Arts",
+  "Social Sciences & Education",
+  "Environmental & Climate",
+] as const;
+
+const GRADUATE_DEGREES = [
+  "Any / Undecided",
+  "Master's (MA / MS / MPA)",
+  "PhD / Doctorate",
+  "MD / DO (Medical)",
+  "JD (Law)",
+  "MBA (Business)",
+  "MPH / Clinical Health",
+  "MFA / Design",
+] as const;
+
 function buildContinuousSpiralPath(
   cx: number,
   cy: number,
@@ -491,6 +517,12 @@ export default function Landing() {
   const [, setLocation] = useLocation();
   const [applicantLevel, setApplicantLevel] = useState<ApplicantLevel>("undergraduate");
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchMenuOpen, setSearchMenuOpen] = useState(false);
+  const [ageRange, setAgeRange] = useState<string>("Any");
+  const [fieldOfStudy, setFieldOfStudy] = useState<string>("Any");
+  const [gradDegree, setGradDegree] = useState<string>("Any / Undecided");
+  const [includeRefugeeCasework, setIncludeRefugeeCasework] = useState(false);
+  const [includeImmigrantCasework, setIncludeImmigrantCasework] = useState(false);
   const [resumeDoc, setResumeDoc] = useState<UploadedDoc | null>(null);
   const [transcriptDoc, setTranscriptDoc] = useState<UploadedDoc | null>(null);
   const [insights, setInsights] = useState<ApplicantInsightsResult | null>(null);
@@ -498,8 +530,43 @@ export default function Landing() {
   const [activeTab, setActiveTab] = useState<string>("home");
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
 
+  const searchHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resumeInputRef = useRef<HTMLInputElement | null>(null);
   const transcriptInputRef = useRef<HTMLInputElement | null>(null);
+
+  const openSearchMenu = () => {
+    if (searchHoverTimer.current) clearTimeout(searchHoverTimer.current);
+    setSearchMenuOpen(true);
+  };
+
+  const scheduleCloseSearchMenu = () => {
+    if (searchHoverTimer.current) clearTimeout(searchHoverTimer.current);
+    searchHoverTimer.current = setTimeout(() => setSearchMenuOpen(false), 180);
+  };
+
+  const activeFilterCount =
+    (ageRange !== "Any" ? 1 : 0) +
+    (fieldOfStudy !== "Any" ? 1 : 0) +
+    (gradDegree !== "Any / Undecided" ? 1 : 0) +
+    (includeRefugeeCasework ? 1 : 0) +
+    (includeImmigrantCasework ? 1 : 0);
+
+  const buildCombinedQuery = (rawQuery: string) => {
+    const parts: string[] = [];
+    if (rawQuery.trim()) parts.push(rawQuery.trim());
+    if (ageRange !== "Any") parts.push(`Age range: ${ageRange}`);
+    if (fieldOfStudy !== "Any") parts.push(`Field of interest: ${fieldOfStudy}`);
+    if (gradDegree !== "Any / Undecided") {
+      parts.push(`Interested graduate degree: ${gradDegree}`);
+    }
+    const casework: string[] = [];
+    if (includeRefugeeCasework) casework.push("Refugee Asylum Casework Services");
+    if (includeImmigrantCasework) casework.push("Immigrant Casework Services");
+    if (casework.length > 0) {
+      parts.push(`Requested casework support: ${casework.join(", ")}`);
+    }
+    return parts.join(" | ");
+  };
 
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -571,11 +638,15 @@ export default function Landing() {
     setTabsOpen(true);
     setActiveTab("scholarships");
 
+    const effectiveLevel: ApplicantLevel =
+      gradDegree !== "Any / Undecided" ? "graduate" : level;
+    const combinedQuery = buildCombinedQuery(query);
+
     analyzeInsights.mutate(
       {
         data: {
-          applicantLevel: level,
-          query: query.trim(),
+          applicantLevel: effectiveLevel,
+          query: combinedQuery,
           resumeFileName: nextResume?.fileName ?? null,
           resumeText: nextResume?.text ?? null,
           resumeBase64: nextResume?.base64 ?? null,
@@ -869,24 +940,191 @@ export default function Landing() {
               </button>
             </div>
 
-            {/* Classic Aqua Pill Search Input */}
-            <div className="relative flex-1 min-w-[200px] max-w-[340px]">
+            {/* Classic Aqua Pill Search Input with Hover Options Panel */}
+            <div
+              className="relative flex-1 min-w-[220px] max-w-[360px]"
+              onMouseEnter={openSearchMenu}
+              onMouseLeave={scheduleCloseSearchMenu}
+            >
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748b]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={openSearchMenu}
                 data-testid="input-insights-search"
                 placeholder={
                   applicantLevel === "graduate"
-                    ? "Search grad fellowships, funding, GRE/LSAT/MCAT..."
-                    : "Search scholarships, programs, internships, test prep..."
+                    ? "Search grad fellowships, funding, GRE..."
+                    : "Search scholarships, programs, internships..."
                 }
-                className="h-[28px] w-full rounded-full border border-[#8f9cae] bg-white pl-8 pr-3 text-[12px] text-[#1c2129] placeholder:text-[#7c8796] focus:border-[#157be6] focus:outline-none"
+                className="h-[28px] w-full rounded-full border border-[#8f9cae] bg-white pl-8 pr-[78px] text-[12px] text-[#1c2129] placeholder:text-[#7c8796] focus:border-[#157be6] focus:outline-none"
                 style={{
                   boxShadow: "inset 0 1px 3px rgba(0,0,0,0.12)",
                 }}
               />
+              <button
+                type="button"
+                onClick={() => setSearchMenuOpen((prev) => !prev)}
+                data-testid="button-search-options"
+                className={`absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium transition ${
+                  activeFilterCount > 0
+                    ? "bg-[#e3f1ff] text-[#0b5ec4]"
+                    : "bg-[#f1f5f9] text-[#475569] hover:text-[#0b5ec4]"
+                }`}
+              >
+                <SlidersHorizontal className="h-2.5 w-2.5" />
+                {activeFilterCount > 0 ? activeFilterCount : "Options"}
+              </button>
+
+              {searchMenuOpen && (
+                <div
+                  data-testid="popover-search-options"
+                  onMouseEnter={openSearchMenu}
+                  onMouseLeave={scheduleCloseSearchMenu}
+                  className="absolute left-0 top-[calc(100%+6px)] z-50 w-[340px] sm:w-[410px] rounded-xl border border-[#9aa7b8] bg-white p-4 text-left shadow-[0_14px_34px_rgba(15,35,65,0.22)]"
+                >
+                  <div className="mb-3 flex items-center justify-between border-b border-[#e5ebf2] pb-2">
+                    <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#0c5ec2]">
+                      Search & Eligibility Options
+                    </span>
+                    {activeFilterCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAgeRange("Any");
+                          setFieldOfStudy("Any");
+                          setGradDegree("Any / Undecided");
+                          setIncludeRefugeeCasework(false);
+                          setIncludeImmigrantCasework(false);
+                        }}
+                        className="text-[11px] font-medium text-[#64748b] hover:text-[#0b5ec4] hover:underline"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="space-y-3.5">
+                    {/* Age Range */}
+                    <div>
+                      <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+                        Age Range
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {AGE_RANGES.map((range) => {
+                          const selected = ageRange === range;
+                          return (
+                            <button
+                              key={range}
+                              type="button"
+                              data-testid={`option-age-${range}`}
+                              onClick={() => setAgeRange(range)}
+                              className={`rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium transition ${
+                                selected
+                                  ? "border-[#0d62c9] text-white shadow-sm"
+                                  : "border-[#cbd5e1] bg-[#f8fafc] text-[#334155] hover:border-[#94a3b8]"
+                              }`}
+                              style={
+                                selected
+                                  ? {
+                                      background:
+                                        "linear-gradient(180deg, #52b7ff 0%, #157be6 55%, #0d62c9 100%)",
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {range}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Field of Interest & Graduate Degree */}
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="search-field-select"
+                          className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#475569]"
+                        >
+                          Field of Interest
+                        </label>
+                        <select
+                          id="search-field-select"
+                          data-testid="select-field-of-study"
+                          value={fieldOfStudy}
+                          onChange={(e) => setFieldOfStudy(e.target.value)}
+                          className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#157be6] focus:outline-none"
+                        >
+                          {STUDY_FIELDS.map((f) => (
+                            <option key={f} value={f}>
+                              {f}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="search-grad-degree-select"
+                          className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#475569]"
+                        >
+                          Graduate Degree
+                        </label>
+                        <select
+                          id="search-grad-degree-select"
+                          data-testid="select-graduate-degree"
+                          value={gradDegree}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setGradDegree(val);
+                            if (val !== "Any / Undecided") {
+                              setApplicantLevel("graduate");
+                            }
+                          }}
+                          className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#157be6] focus:outline-none"
+                        >
+                          {GRADUATE_DEGREES.map((deg) => (
+                            <option key={deg} value={deg}>
+                              {deg}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Casework Services Checkboxes */}
+                    <div className="rounded-lg border border-[#e2e8f0] bg-[#f8fafd] p-2.5">
+                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+                        Casework Services
+                      </p>
+                      <div className="space-y-2">
+                        <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-[#1e293b]">
+                          <input
+                            type="checkbox"
+                            data-testid="checkbox-refugee-casework"
+                            checked={includeRefugeeCasework}
+                            onChange={(e) => setIncludeRefugeeCasework(e.target.checked)}
+                            className="h-3.5 w-3.5 rounded border-[#94a3b8] accent-[#157be6]"
+                          />
+                          <span>Refugee Asylum Casework Services</span>
+                        </label>
+                        <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-[#1e293b]">
+                          <input
+                            type="checkbox"
+                            data-testid="checkbox-immigrant-casework"
+                            checked={includeImmigrantCasework}
+                            onChange={(e) => setIncludeImmigrantCasework(e.target.checked)}
+                            className="h-3.5 w-3.5 rounded border-[#94a3b8] accent-[#157be6]"
+                          />
+                          <span>Immigrant Casework Services</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Hidden File Inputs */}
