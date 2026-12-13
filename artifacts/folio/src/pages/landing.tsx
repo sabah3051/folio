@@ -81,7 +81,7 @@ const SERVICES: ServiceItem[] = [
     summaryUndergrad:
       "Find merit, need-based, first-generation, and community scholarships for undergraduate study.",
     summaryGrad:
-      "Discover tuition scholarships, departmental grants, and external funding for Master's, PhD, JD, MD, and MBA programs.",
+      "Discover tuition scholarships, departmental grants, and external funding for Master's, PhD, JD, MD, JD/PhD, MD/PhD, and MBA programs.",
     highlightsUndergrad: [
       { name: "QuestBridge National College Match", detail: "Full four-year scholarships for high-achieving, low-income seniors." },
       { name: "The Gates Scholarship", detail: "Last-dollar scholarship covering full cost of attendance for Pell-eligible students." },
@@ -331,6 +331,8 @@ const GRADUATE_DEGREES = [
   "PhD / Doctorate",
   "MD / DO (Medical)",
   "JD (Law)",
+  "JD/PhD (Joint Law & Doctorate)",
+  "MD/PhD (Joint Medical & Doctorate)",
   "MBA (Business)",
   "MPH / Clinical Health",
   "MFA / Design",
