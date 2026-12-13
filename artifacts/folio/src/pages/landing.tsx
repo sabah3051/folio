@@ -219,6 +219,28 @@ const TOP_TABS = [
   { label: "Profile", href: "/profile" },
 ];
 
+function buildContinuousSpiralPath(
+  cx: number,
+  cy: number,
+  turns: number,
+  maxRadius: number,
+  steps = 180,
+): string {
+  const maxTheta = turns * Math.PI * 2;
+  const pts: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * maxTheta;
+    const r = (i / steps) * maxRadius;
+    // Start winding smoothly from center outward
+    const x = cx + r * Math.cos(t - Math.PI / 2);
+    const y = cy + r * Math.sin(t - Math.PI / 2);
+    pts.push(`${i === 0 ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`);
+  }
+  return pts.join(" ");
+}
+
+const SPIRAL_PATH = buildContinuousSpiralPath(194, 180, 3.35, 110, 200);
+
 function AquaSpiralDisc() {
   return (
     <div className="relative mx-auto flex items-center justify-center select-none">
@@ -267,15 +289,8 @@ function AquaSpiralDisc() {
             <stop offset="100%" stopColor="#3ba8ff" stopOpacity="0.0" />
           </linearGradient>
 
-          {/* Inner CD hub ring */}
-          <radialGradient id="hubRing" cx="40%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-            <stop offset="60%" stopColor="#dce4ee" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#99a8bb" stopOpacity="0.7" />
-          </radialGradient>
-
           <filter id="spiralShadow" x="-15%" y="-15%" width="130%" height="130%">
-            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#053273" floodOpacity="0.38" />
+            <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#053273" floodOpacity="0.36" />
           </filter>
         </defs>
 
@@ -287,7 +302,7 @@ function AquaSpiralDisc() {
 
         {/* Classic serif label on left side of disc (like "Mac OS X") */}
         <text
-          x="52"
+          x="48"
           y="186"
           textAnchor="middle"
           fill="#1b222c"
@@ -301,76 +316,37 @@ function AquaSpiralDisc() {
           Folio
         </text>
 
-        {/* Glossy Aqua Blue Spiral in place of the X */}
-        <g filter="url(#spiralShadow)" transform="translate(194, 180) scale(0.84) translate(-180, -180)">
+        {/* Continuous Glossy Aqua Blue Spiral in place of the X */}
+        <g filter="url(#spiralShadow)">
           {/* Outer dark Aqua outline */}
           <path
-            d="M 180 180
-               C 180 166, 198 164, 204 176
-               C 214 195, 192 218, 170 212
-               C 140 204, 134 162, 155 138
-               C 182 107, 234 114, 250 154
-               C 270 202, 234 259, 178 264
-               C 114 270, 68 214, 78 148
-               C 89 76, 162 34, 232 58
-               C 272 72, 298 104, 306 140"
+            d={SPIRAL_PATH}
             fill="none"
             stroke="#06347a"
-            strokeWidth="23"
+            strokeWidth="15.5"
             strokeLinecap="round"
+            strokeLinejoin="round"
           />
           {/* Main Aqua blue body */}
           <path
-            d="M 180 180
-               C 180 166, 198 164, 204 176
-               C 214 195, 192 218, 170 212
-               C 140 204, 134 162, 155 138
-               C 182 107, 234 114, 250 154
-               C 270 202, 234 259, 178 264
-               C 114 270, 68 214, 78 148
-               C 89 76, 162 34, 232 58
-               C 272 72, 298 104, 306 140"
+            d={SPIRAL_PATH}
             fill="none"
             stroke="url(#aquaSpiralMain)"
-            strokeWidth="19"
+            strokeWidth="12.5"
             strokeLinecap="round"
+            strokeLinejoin="round"
           />
           {/* Glossy upper reflection line */}
           <path
-            d="M 180 180
-               C 180 166, 198 164, 204 176
-               C 214 195, 192 218, 170 212
-               C 140 204, 134 162, 155 138
-               C 182 107, 234 114, 250 154
-               C 270 202, 234 259, 178 264
-               C 114 270, 68 214, 78 148
-               C 89 76, 162 34, 232 58
-               C 272 72, 298 104, 306 140"
+            d={SPIRAL_PATH}
             fill="none"
             stroke="url(#aquaSpiralGloss)"
-            strokeWidth="7.5"
+            strokeWidth="4.8"
             strokeLinecap="round"
-            transform="translate(0, -3)"
+            strokeLinejoin="round"
+            transform="translate(0, -2)"
           />
         </g>
-
-        {/* Transparent polycarbonate center hub ring (signature CD detail) */}
-        <circle
-          cx="180"
-          cy="180"
-          r="45"
-          fill="rgba(255,255,255,0.28)"
-          stroke="url(#hubRing)"
-          strokeWidth="6"
-        />
-        <circle
-          cx="180"
-          cy="180"
-          r="20"
-          fill="#f4f6f9"
-          stroke="#b8c2cf"
-          strokeWidth="2"
-        />
       </svg>
 
       {/* Glossy Aqua-Green Badge overlapping right edge (echoing "Version 10.1") */}
