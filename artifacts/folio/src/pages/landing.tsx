@@ -336,78 +336,83 @@ const GRADUATE_DEGREES = [
   "MFA / Design",
 ] as const;
 
-function AquaBabyPinkStarDisc() {
+function FloatingBabyPinkCrescentStar() {
   return (
     <div className="relative mx-auto flex items-center justify-center select-none">
       <div
-        className="pointer-events-none absolute -bottom-3 h-8 w-56 rounded-full blur-xl"
-        style={{ background: "rgba(180, 75, 130, 0.22)" }}
+        className="pointer-events-none absolute -bottom-2 h-8 w-48 rounded-full blur-xl"
+        style={{ background: "rgba(219, 61, 140, 0.22)" }}
       />
 
       <svg
         viewBox="0 0 360 360"
-        className="h-[230px] w-[230px] sm:h-[268px] sm:w-[268px] md:h-[288px] md:w-[288px] drop-shadow-[0_12px_22px_rgba(140,45,95,0.2)]"
-        aria-label="Folio Baby Pink Star Disc"
+        className="h-[236px] w-[236px] sm:h-[268px] sm:w-[268px] md:h-[296px] md:w-[296px]"
+        aria-label="Folio Floating Baby Pink Crescent and Star"
       >
         <defs>
-          <radialGradient id="pinkDiscSurface" cx="42%" cy="32%" r="68%">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="56%" stopColor="#fdf7fa" />
-            <stop offset="86%" stopColor="#f0e2ea" />
-            <stop offset="96%" stopColor="#dfc9d6" />
-            <stop offset="100%" stopColor="#b99cad" />
+          <radialGradient id="crescentMain" cx="30%" cy="28%" r="78%">
+            <stop offset="0%" stopColor="#fff0f8" />
+            <stop offset="28%" stopColor="#ffb8dd" />
+            <stop offset="65%" stopColor="#f472b6" />
+            <stop offset="100%" stopColor="#c42b79" />
           </radialGradient>
-          <linearGradient id="pinkDiscSheen" x1="15%" y1="10%" x2="85%" y2="90%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.88" />
-            <stop offset="35%" stopColor="#ffdbf0" stopOpacity="0.22" />
-            <stop offset="65%" stopColor="#ffffff" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#e8bfd6" stopOpacity="0.34" />
-          </linearGradient>
-          <radialGradient id="babyPinkStarMain" cx="38%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#ffeaf5" />
-            <stop offset="28%" stopColor="#ffb3d9" />
-            <stop offset="62%" stopColor="#f472b6" />
-            <stop offset="100%" stopColor="#c72f7d" />
-          </radialGradient>
-          <linearGradient id="babyPinkStarGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+          <linearGradient id="crescentGloss" x1="15%" y1="0%" x2="70%" y2="100%">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
-            <stop offset="55%" stopColor="#ffe4f2" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#f472b6" stopOpacity="0.0" />
+            <stop offset="48%" stopColor="#ffe0f0" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#f472b6" stopOpacity="0" />
           </linearGradient>
-          <filter id="pinkStarShadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#9d1c60" floodOpacity="0.32" />
+          <radialGradient id="miniStarMain" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#fff2f9" />
+            <stop offset="30%" stopColor="#ffc0e1" />
+            <stop offset="66%" stopColor="#f472b6" />
+            <stop offset="100%" stopColor="#c42b79" />
+          </radialGradient>
+          <filter id="floatingPinkShadow" x="-22%" y="-22%" width="144%" height="144%">
+            <feDropShadow dx="0" dy="10" stdDeviation="9" floodColor="#a62267" floodOpacity="0.28" />
           </filter>
-          <clipPath id="starGlossClip">
-            <path d="M180 62 L212 132 L288 141 L231 193 L247 268 L180 231 L113 268 L129 193 L72 141 L148 132 Z" />
+          <clipPath id="crescentClip">
+            <path d="M214 58 A124 124 0 1 0 282 252 A96 96 0 1 1 214 58 Z" />
           </clipPath>
         </defs>
 
-        <circle cx="180" cy="180" r="168" fill="url(#pinkDiscSurface)" stroke="#c7aebd" strokeWidth="2.5" />
-        <circle cx="180" cy="180" r="165" fill="url(#pinkDiscSheen)" />
-        <circle cx="180" cy="180" r="161" fill="none" stroke="#ffffff" strokeOpacity="0.92" strokeWidth="1.5" />
-
-        <g filter="url(#pinkStarShadow)">
+        <g filter="url(#floatingPinkShadow)">
           <path
-            d="M180 62 L212 132 L288 141 L231 193 L247 268 L180 231 L113 268 L129 193 L72 141 L148 132 Z"
-            fill="url(#babyPinkStarMain)"
+            d="M214 58 A124 124 0 1 0 282 252 A96 96 0 1 1 214 58 Z"
+            fill="url(#crescentMain)"
             stroke="#b62670"
-            strokeWidth="3.5"
+            strokeWidth="3.2"
             strokeLinejoin="round"
           />
           <ellipse
-            cx="180"
-            cy="126"
-            rx="96"
-            ry="58"
-            fill="url(#babyPinkStarGloss)"
-            clipPath="url(#starGlossClip)"
+            cx="132"
+            cy="128"
+            rx="105"
+            ry="68"
+            transform="rotate(-24 132 128)"
+            fill="url(#crescentGloss)"
+            clipPath="url(#crescentClip)"
           />
           <path
-            d="M180 71 L208 134 L276 142 L225 189 L239 257 L180 224 L121 257 L135 189 L84 142 L152 134 Z"
+            d="M202 69 A116 116 0 0 0 88 232"
             fill="none"
             stroke="#ffffff"
-            strokeOpacity="0.62"
-            strokeWidth="2"
+            strokeOpacity="0.65"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path
+            d="M242 118 L256 151 L292 155 L265 179 L273 214 L242 196 L211 214 L219 179 L192 155 L228 151 Z"
+            fill="url(#miniStarMain)"
+            stroke="#b62670"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M242 125 L253 152 L282 155 L260 175 L266 204 L242 189 L218 204 L224 175 L202 155 L231 152 Z"
+            fill="none"
+            stroke="#ffffff"
+            strokeOpacity="0.7"
+            strokeWidth="1.6"
             strokeLinejoin="round"
           />
         </g>
@@ -1355,7 +1360,7 @@ export default function Landing() {
 
           {/* Desktop: true circular orbit hugging the central disc */}
           <div className="relative mt-1 hidden lg:flex h-[425px] w-[760px] items-center justify-center">
-            <AquaBabyPinkStarDisc />
+            <FloatingBabyPinkCrescentStar />
             {SERVICES.map((service, idx) => {
               const anglesDeg = [-130, -163, 163, 130, -50, -17, 17, 50];
               const rad = (anglesDeg[idx] * Math.PI) / 180;
@@ -1381,7 +1386,7 @@ export default function Landing() {
 
           {/* Mobile / Tablet fallback */}
           <div className="mt-4 flex flex-col items-center gap-6 lg:hidden w-full">
-            <AquaBabyPinkStarDisc />
+            <FloatingBabyPinkCrescentStar />
             <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
               {SERVICES.map((service) => (
                 <ServiceBubble
