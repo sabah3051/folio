@@ -469,7 +469,7 @@ function ServiceBubble({
         )}
       </span>
 
-      <span className="mt-1.5 max-w-[152px] text-[12px] font-semibold leading-tight text-[#c4327a] group-hover:text-[#961d58] transition-colors">
+      <span className="mt-1.5 max-w-[152px] text-[12px] font-semibold leading-tight text-[#11151b] group-hover:text-[#c4327a] transition-colors">
         {service.label}
       </span>
     </button>
