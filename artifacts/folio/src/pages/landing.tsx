@@ -490,7 +490,7 @@ export default function Landing() {
   return (
     <div className="min-h-[100dvh] bg-white text-[#1c2129] flex flex-col">
       {/* Classic 2001 Apple Aqua Tabbed Header */}
-      <header className="w-full pt-2.5">
+      <header className="w-full pt-2.5 border-b border-[#b3bcc8]">
         <div className="mx-auto max-w-[960px] px-3">
           {/* Top Metallic Rounded Tabs */}
           <nav
@@ -542,29 +542,6 @@ export default function Landing() {
               </Link>
             ))}
           </nav>
-        </div>
-
-        {/* Sub-navigation brushed silver strip */}
-        <div
-          className="w-full border-y border-[#9ea7b3]"
-          style={{
-            background:
-              "linear-gradient(180deg, #f3f6fa 0%, #dde3ec 55%, #cfd7e3 100%)",
-            boxShadow: "0 2px 5px rgba(0,0,0,0.08)",
-          }}
-        >
-          <div className="mx-auto flex max-w-[960px] flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-1.5 text-[11.5px] font-medium text-[#303845]">
-            {SERVICES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setActiveService(s)}
-                className="hover:text-[#0b5ec4] hover:underline transition-colors"
-              >
-                {s.shortLabel}
-              </button>
-            ))}
-          </div>
         </div>
       </header>
 
