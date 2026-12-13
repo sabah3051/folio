@@ -299,7 +299,21 @@ const SESSION_STORAGE_KEY = "folio_uploaded_insights_v1";
 
 const AGE_RANGES = ["Any", "Under 16", "16–18", "19–22", "23–29", "30+"] as const;
 
-const STUDY_FIELDS = [
+const UNDERGRAD_FIELDS = [
+  "Any / Undecided",
+  "Computer Science & Data",
+  "Engineering",
+  "Biology & Pre-Med",
+  "Mathematics & Physical Sciences",
+  "Economics & Business",
+  "Political Science & Pre-Law",
+  "Psychology & Social Sciences",
+  "Humanities, History & Arts",
+  "Environmental & Climate Studies",
+  "Education & Public Service",
+] as const;
+
+const GRADUATE_FIELDS = [
   "Any",
   "STEM & Engineering",
   "Computer Science & Data",
@@ -519,6 +533,7 @@ export default function Landing() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchMenuOpen, setSearchMenuOpen] = useState(false);
   const [ageRange, setAgeRange] = useState<string>("Any");
+  const [undergradField, setUndergradField] = useState<string>("Any / Undecided");
   const [fieldOfStudy, setFieldOfStudy] = useState<string>("Any");
   const [gradDegree, setGradDegree] = useState<string>("Any / Undecided");
   const [includeRefugeeCasework, setIncludeRefugeeCasework] = useState(false);
@@ -546,8 +561,12 @@ export default function Landing() {
 
   const activeFilterCount =
     (ageRange !== "Any" ? 1 : 0) +
-    (fieldOfStudy !== "Any" ? 1 : 0) +
-    (gradDegree !== "Any / Undecided" ? 1 : 0) +
+    (applicantLevel === "undergraduate"
+      ? undergradField !== "Any / Undecided"
+        ? 1
+        : 0
+      : (fieldOfStudy !== "Any" ? 1 : 0) +
+        (gradDegree !== "Any / Undecided" ? 1 : 0)) +
     (includeRefugeeCasework ? 1 : 0) +
     (includeImmigrantCasework ? 1 : 0);
 
@@ -555,9 +574,15 @@ export default function Landing() {
     const parts: string[] = [];
     if (rawQuery.trim()) parts.push(rawQuery.trim());
     if (ageRange !== "Any") parts.push(`Age range: ${ageRange}`);
-    if (fieldOfStudy !== "Any") parts.push(`Field of interest: ${fieldOfStudy}`);
-    if (gradDegree !== "Any / Undecided") {
-      parts.push(`Interested graduate degree: ${gradDegree}`);
+    if (applicantLevel === "undergraduate") {
+      if (undergradField !== "Any / Undecided") {
+        parts.push(`Undergraduate field of study: ${undergradField}`);
+      }
+    } else {
+      if (fieldOfStudy !== "Any") parts.push(`Graduate field of interest: ${fieldOfStudy}`);
+      if (gradDegree !== "Any / Undecided") {
+        parts.push(`Interested graduate degree: ${gradDegree}`);
+      }
     }
     const casework: string[] = [];
     if (includeRefugeeCasework) casework.push("Refugee Asylum Casework Services");
@@ -638,8 +663,7 @@ export default function Landing() {
     setTabsOpen(true);
     setActiveTab("scholarships");
 
-    const effectiveLevel: ApplicantLevel =
-      gradDegree !== "Any / Undecided" ? "graduate" : level;
+    const effectiveLevel: ApplicantLevel = level;
     const combinedQuery = buildCombinedQuery(query);
 
     analyzeInsights.mutate(
@@ -901,7 +925,10 @@ export default function Landing() {
               <button
                 type="button"
                 data-testid="toggle-undergraduate"
-                onClick={() => setApplicantLevel("undergraduate")}
+                onClick={() => {
+                  setApplicantLevel("undergraduate");
+                  setGradDegree("Any / Undecided");
+                }}
                 className={`rounded-full px-2.5 py-0.5 transition ${
                   applicantLevel === "undergraduate"
                     ? "text-white shadow-sm"
@@ -993,6 +1020,7 @@ export default function Landing() {
                         type="button"
                         onClick={() => {
                           setAgeRange("Any");
+                          setUndergradField("Any / Undecided");
                           setFieldOfStudy("Any");
                           setGradDegree("Any / Undecided");
                           setIncludeRefugeeCasework(false);
@@ -1041,58 +1069,76 @@ export default function Landing() {
                       </div>
                     </div>
 
-                    {/* Field of Interest & Graduate Degree */}
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {/* Undergrad Field of Study vs Graduate Field & Degree */}
+                    {applicantLevel === "undergraduate" ? (
                       <div>
                         <label
-                          htmlFor="search-field-select"
+                          htmlFor="search-undergrad-field-select"
                           className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#475569]"
                         >
-                          Field of Interest
+                          Undergrad Field of Study
                         </label>
                         <select
-                          id="search-field-select"
-                          data-testid="select-field-of-study"
-                          value={fieldOfStudy}
-                          onChange={(e) => setFieldOfStudy(e.target.value)}
+                          id="search-undergrad-field-select"
+                          data-testid="select-undergrad-field"
+                          value={undergradField}
+                          onChange={(e) => setUndergradField(e.target.value)}
                           className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#157be6] focus:outline-none"
                         >
-                          {STUDY_FIELDS.map((f) => (
+                          {UNDERGRAD_FIELDS.map((f) => (
                             <option key={f} value={f}>
                               {f}
                             </option>
                           ))}
                         </select>
                       </div>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="search-field-select"
+                            className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#475569]"
+                          >
+                            Field of Interest
+                          </label>
+                          <select
+                            id="search-field-select"
+                            data-testid="select-field-of-study"
+                            value={fieldOfStudy}
+                            onChange={(e) => setFieldOfStudy(e.target.value)}
+                            className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#157be6] focus:outline-none"
+                          >
+                            {GRADUATE_FIELDS.map((f) => (
+                              <option key={f} value={f}>
+                                {f}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
-                      <div>
-                        <label
-                          htmlFor="search-grad-degree-select"
-                          className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#475569]"
-                        >
-                          Graduate Degree
-                        </label>
-                        <select
-                          id="search-grad-degree-select"
-                          data-testid="select-graduate-degree"
-                          value={gradDegree}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setGradDegree(val);
-                            if (val !== "Any / Undecided") {
-                              setApplicantLevel("graduate");
-                            }
-                          }}
-                          className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#157be6] focus:outline-none"
-                        >
-                          {GRADUATE_DEGREES.map((deg) => (
-                            <option key={deg} value={deg}>
-                              {deg}
-                            </option>
-                          ))}
-                        </select>
+                        <div>
+                          <label
+                            htmlFor="search-grad-degree-select"
+                            className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#475569]"
+                          >
+                            Graduate Degree
+                          </label>
+                          <select
+                            id="search-grad-degree-select"
+                            data-testid="select-graduate-degree"
+                            value={gradDegree}
+                            onChange={(e) => setGradDegree(e.target.value)}
+                            className="h-[30px] w-full rounded-lg border border-[#b6c2d1] bg-[#fcfdff] px-2 text-[12px] text-[#1c2129] focus:border-[#157be6] focus:outline-none"
+                          >
+                            {GRADUATE_DEGREES.map((deg) => (
+                              <option key={deg} value={deg}>
+                                {deg}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     {/* Casework Services Checkboxes */}
                     <div className="rounded-lg border border-[#e2e8f0] bg-[#f8fafd] p-2.5">
