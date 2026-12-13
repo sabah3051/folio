@@ -1,0 +1,1025 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Folio API — College Counselor, Caseworker & Personal Statement Essayist
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: dashboard
+    description: Overview and readiness summaries
+  - name: profile
+    description: Student profile and goals
+  - name: essays
+    description: Personal statements, drafts, and AI essayist feedback
+  - name: caseworker
+    description: Application caseworker tasks, deadlines, and action plans
+  - name: counselor
+    description: AI college counselor chat sessions
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get application and essay readiness summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /profile:
+    get:
+      operationId: getStudentProfile
+      tags: [profile]
+      summary: Get student profile
+      responses:
+        "200":
+          description: Student profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProfile"
+    put:
+      operationId: updateStudentProfile
+      tags: [profile]
+      summary: Update student profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentProfileInput"
+      responses:
+        "200":
+          description: Updated student profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProfile"
+
+  /essays:
+    get:
+      operationId: listEssays
+      tags: [essays]
+      summary: List all student essays
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [brainstorming, drafting, revising, polished]
+        - name: essayType
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [personal_statement, supplemental, uc_piq, scholarship]
+      responses:
+        "200":
+          description: List of essays
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Essay"
+    post:
+      operationId: createEssay
+      tags: [essays]
+      summary: Create a new essay draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EssayInput"
+      responses:
+        "201":
+          description: Created essay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Essay"
+
+  /essays/{id}:
+    get:
+      operationId: getEssay
+      tags: [essays]
+      summary: Get an essay with its AI essayist reviews
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Essay with reviews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EssayDetail"
+        "404":
+          description: Essay not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateEssay
+      tags: [essays]
+      summary: Update essay title, prompt, content, or status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EssayUpdate"
+      responses:
+        "200":
+          description: Updated essay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Essay"
+        "404":
+          description: Essay not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteEssay
+      tags: [essays]
+      summary: Delete an essay
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Essay not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /essays/{id}/review:
+    post:
+      operationId: reviewEssay
+      tags: [essays]
+      summary: Request an AI essayist critique and rubric review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EssayReviewInput"
+      responses:
+        "201":
+          description: Generated essay review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EssayReview"
+        "404":
+          description: Essay not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /essays/{id}/brainstorm:
+    post:
+      operationId: brainstormEssay
+      tags: [essays]
+      summary: Brainstorm narrative angles and opening hooks for an essay
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrainstormInput"
+      responses:
+        "200":
+          description: Brainstormed angles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrainstormResult"
+        "404":
+          description: Essay not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /case-tasks:
+    get:
+      operationId: listCaseTasks
+      tags: [caseworker]
+      summary: List application caseworker tasks
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [essay, financial_aid, recommendations, testing, deadline, campus_fit]
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [todo, in_progress, completed]
+      responses:
+        "200":
+          description: List of case tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CaseTask"
+    post:
+      operationId: createCaseTask
+      tags: [caseworker]
+      summary: Create a new caseworker task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaseTaskInput"
+      responses:
+        "201":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseTask"
+
+  /case-tasks/{id}:
+    patch:
+      operationId: updateCaseTask
+      tags: [caseworker]
+      summary: Update a caseworker task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaseTaskUpdate"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseTask"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCaseTask
+      tags: [caseworker]
+      summary: Delete a caseworker task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /case-tasks/generate-plan:
+    post:
+      operationId: generateCasePlan
+      tags: [caseworker]
+      summary: Ask the AI caseworker to generate personalized action items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CasePlanInput"
+      responses:
+        "201":
+          description: Newly created action plan tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CaseTask"
+
+  /counselor/sessions:
+    get:
+      operationId: listCounselorSessions
+      tags: [counselor]
+      summary: List counselor chat sessions
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CounselorSession"
+    post:
+      operationId: createCounselorSession
+      tags: [counselor]
+      summary: Start a new counselor chat session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CounselorSessionInput"
+      responses:
+        "201":
+          description: Created session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CounselorSession"
+
+  /counselor/sessions/{id}:
+    get:
+      operationId: getCounselorSession
+      tags: [counselor]
+      summary: Get a counselor session with its messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CounselorSessionDetail"
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCounselorSession
+      tags: [counselor]
+      summary: Delete a counselor session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /counselor/sessions/{id}/messages:
+    post:
+      operationId: sendCounselorMessage
+      tags: [counselor]
+      summary: Send a message to the AI counselor, caseworker, or essayist
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CounselorMessageInput"
+      responses:
+        "201":
+          description: Both user and assistant messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CounselorTurn"
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    StudentProfile:
+      type: object
+      required:
+        - id
+        - fullName
+        - graduationYear
+        - intendedMajor
+        - targetSchools
+        - backgroundSummary
+        - activitiesSummary
+        - voiceTone
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        graduationYear:
+          type: integer
+        intendedMajor:
+          type: string
+        targetSchools:
+          type: array
+          items:
+            type: string
+        backgroundSummary:
+          type: string
+        activitiesSummary:
+          type: string
+        voiceTone:
+          type: string
+        firstGenStatus:
+          type: boolean
+        financialAidNeeded:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+
+    StudentProfileInput:
+      type: object
+      required:
+        - fullName
+        - graduationYear
+        - intendedMajor
+        - targetSchools
+        - backgroundSummary
+        - activitiesSummary
+        - voiceTone
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+        graduationYear:
+          type: integer
+        intendedMajor:
+          type: string
+        targetSchools:
+          type: array
+          items:
+            type: string
+        backgroundSummary:
+          type: string
+        activitiesSummary:
+          type: string
+        voiceTone:
+          type: string
+        firstGenStatus:
+          type: boolean
+        financialAidNeeded:
+          type: boolean
+
+    Essay:
+      type: object
+      required:
+        - id
+        - title
+        - essayType
+        - prompt
+        - content
+        - wordCount
+        - wordLimit
+        - status
+        - targetSchool
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        essayType:
+          type: string
+          enum: [personal_statement, supplemental, uc_piq, scholarship]
+        prompt:
+          type: string
+        content:
+          type: string
+        wordCount:
+          type: integer
+        wordLimit:
+          type: integer
+        status:
+          type: string
+          enum: [brainstorming, drafting, revising, polished]
+        targetSchool:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    EssayInput:
+      type: object
+      required:
+        - title
+        - essayType
+        - prompt
+      properties:
+        title:
+          type: string
+          minLength: 1
+        essayType:
+          type: string
+          enum: [personal_statement, supplemental, uc_piq, scholarship]
+        prompt:
+          type: string
+          minLength: 1
+        content:
+          type: string
+        wordLimit:
+          type: integer
+        status:
+          type: string
+          enum: [brainstorming, drafting, revising, polished]
+        targetSchool:
+          type: ["string", "null"]
+
+    EssayUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        essayType:
+          type: string
+          enum: [personal_statement, supplemental, uc_piq, scholarship]
+        prompt:
+          type: string
+        content:
+          type: string
+        wordLimit:
+          type: integer
+        status:
+          type: string
+          enum: [brainstorming, drafting, revising, polished]
+        targetSchool:
+          type: ["string", "null"]
+
+    LineSuggestion:
+      type: object
+      required:
+        - original
+        - suggestion
+        - rationale
+      properties:
+        original:
+          type: string
+        suggestion:
+          type: string
+        rationale:
+          type: string
+
+    EssayReview:
+      type: object
+      required:
+        - id
+        - essayId
+        - focusArea
+        - overallScore
+        - voiceScore
+        - narrativeScore
+        - specificityScore
+        - impactScore
+        - summary
+        - strengths
+        - improvements
+        - lineSuggestions
+        - createdAt
+      properties:
+        id:
+          type: integer
+        essayId:
+          type: integer
+        focusArea:
+          type: string
+        overallScore:
+          type: integer
+        voiceScore:
+          type: integer
+        narrativeScore:
+          type: integer
+        specificityScore:
+          type: integer
+        impactScore:
+          type: integer
+        summary:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        lineSuggestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineSuggestion"
+        createdAt:
+          type: string
+          format: date-time
+
+    EssayDetail:
+      type: object
+      required:
+        - essay
+        - reviews
+      properties:
+        essay:
+          $ref: "#/components/schemas/Essay"
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/EssayReview"
+
+    EssayReviewInput:
+      type: object
+      properties:
+        focusArea:
+          type: string
+          description: Optional focus such as "opening hook", "authenticity & voice", "admissions impact", or "full critique"
+
+    BrainstormInput:
+      type: object
+      properties:
+        seedIdea:
+          type: string
+          description: Optional rough memory, theme, or question the student wants to explore
+
+    BrainstormAngle:
+      type: object
+      required:
+        - title
+        - hook
+        - arc
+        - whyItWorks
+      properties:
+        title:
+          type: string
+        hook:
+          type: string
+        arc:
+          type: string
+        whyItWorks:
+          type: string
+
+    BrainstormResult:
+      type: object
+      required:
+        - angles
+      properties:
+        angles:
+          type: array
+          items:
+            $ref: "#/components/schemas/BrainstormAngle"
+
+    CaseTask:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - category
+        - status
+        - priority
+        - dueDate
+        - schoolName
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [essay, financial_aid, recommendations, testing, deadline, campus_fit]
+        status:
+          type: string
+          enum: [todo, in_progress, completed]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        dueDate:
+          type: ["string", "null"]
+        schoolName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CaseTaskInput:
+      type: object
+      required:
+        - title
+        - category
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        category:
+          type: string
+          enum: [essay, financial_aid, recommendations, testing, deadline, campus_fit]
+        status:
+          type: string
+          enum: [todo, in_progress, completed]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        dueDate:
+          type: ["string", "null"]
+        schoolName:
+          type: ["string", "null"]
+
+    CaseTaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        category:
+          type: string
+          enum: [essay, financial_aid, recommendations, testing, deadline, campus_fit]
+        status:
+          type: string
+          enum: [todo, in_progress, completed]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        dueDate:
+          type: ["string", "null"]
+        schoolName:
+          type: ["string", "null"]
+
+    CasePlanInput:
+      type: object
+      properties:
+        goalFocus:
+          type: string
+          description: Optional focus such as "Early Action deadlines", "Financial aid & fee waivers", or "Personal statement milestones"
+
+    CounselorSession:
+      type: object
+      required:
+        - id
+        - title
+        - persona
+        - essayId
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        persona:
+          type: string
+          enum: [counselor, caseworker, essayist]
+        essayId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CounselorSessionInput:
+      type: object
+      required:
+        - title
+        - persona
+      properties:
+        title:
+          type: string
+          minLength: 1
+        persona:
+          type: string
+          enum: [counselor, caseworker, essayist]
+        essayId:
+          type: ["integer", "null"]
+
+    CounselorMessage:
+      type: object
+      required:
+        - id
+        - sessionId
+        - role
+        - content
+        - createdAt
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    CounselorSessionDetail:
+      type: object
+      required:
+        - session
+        - messages
+      properties:
+        session:
+          $ref: "#/components/schemas/CounselorSession"
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/CounselorMessage"
+
+    CounselorMessageInput:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+
+    CounselorTurn:
+      type: object
+      required:
+        - userMessage
+        - assistantMessage
+      properties:
+        userMessage:
+          $ref: "#/components/schemas/CounselorMessage"
+        assistantMessage:
+          $ref: "#/components/schemas/CounselorMessage"
+
+    EssayStatusCounts:
+      type: object
+      required:
+        - brainstorming
+        - drafting
+        - revising
+        - polished
+      properties:
+        brainstorming:
+          type: integer
+        drafting:
+          type: integer
+        revising:
+          type: integer
+        polished:
+          type: integer
+
+    DashboardSummary:
+      type: object
+      required:
+        - readinessScore
+        - totalEssays
+        - totalWordsWritten
+        - essaysByStatus
+        - completedTasks
+        - totalTasks
+        - upcomingTasks
+        - recentEssays
+        - recentSessions
+      properties:
+        readinessScore:
+          type: integer
+        totalEssays:
+          type: integer
+        totalWordsWritten:
+          type: integer
+        essaysByStatus:
+          $ref: "#/components/schemas/EssayStatusCounts"
+        completedTasks:
+          type: integer
+        totalTasks:
+          type: integer
+        upcomingTasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/CaseTask"
+        recentEssays:
+          type: array
+          items:
+            $ref: "#/components/schemas/Essay"
+        recentSessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/CounselorSession"

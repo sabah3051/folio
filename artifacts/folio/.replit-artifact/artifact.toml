@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Folio — College Counselor, Caseworker & Essayist"
+description = "A modern web application serving as a college counselor, application caseworker, and personal statement essayist. Helps students brainstorm, draft, and revise college admissions essays with AI-powered feedback, track application milestones and deadlines, and receive personalized counseling."
+version = "1.0.0"
+id = "artifacts/folio"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23981
+
+[services.development]
+run = "pnpm --filter @workspace/folio run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/folio", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/folio/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23981"
+BASE_PATH = "/"
