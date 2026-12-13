@@ -48,7 +48,7 @@ const SERVICES: ServiceItem[] = [
   // Left arc (top to bottom)
   {
     id: "scholarships",
-    label: "Search for Scholarships",
+    label: "Scholarships",
     shortLabel: "Scholarships",
     side: "left",
     offsetClass: "lg:translate-x-10",
@@ -68,7 +68,7 @@ const SERVICES: ServiceItem[] = [
   },
   {
     id: "programs",
-    label: "Programs to Apply To",
+    label: "Programs",
     shortLabel: "Programs",
     side: "left",
     offsetClass: "lg:-translate-x-5",
@@ -88,7 +88,7 @@ const SERVICES: ServiceItem[] = [
   },
   {
     id: "internships",
-    label: "Internships to Apply To",
+    label: "Internships",
     shortLabel: "Internships",
     side: "left",
     offsetClass: "lg:-translate-x-5",
@@ -108,7 +108,7 @@ const SERVICES: ServiceItem[] = [
   },
   {
     id: "fellowships",
-    label: "Fellowships to Apply To",
+    label: "Fellowships",
     shortLabel: "Fellowships",
     side: "left",
     offsetClass: "lg:translate-x-10",
@@ -129,7 +129,7 @@ const SERVICES: ServiceItem[] = [
   // Right arc (top to bottom)
   {
     id: "test-prep",
-    label: "Free Test Preparation Programs",
+    label: "Test Preparation Programs",
     shortLabel: "Test Prep",
     side: "right",
     offsetClass: "lg:-translate-x-10",
@@ -224,22 +224,40 @@ function buildContinuousSpiralPath(
   cy: number,
   turns: number,
   maxRadius: number,
-  steps = 180,
+  steps = 280,
 ): string {
   const maxTheta = turns * Math.PI * 2;
-  const pts: string[] = [];
+  const raw: Array<{ x: number; y: number }> = [];
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
   for (let i = 0; i <= steps; i++) {
     const t = (i / steps) * maxTheta;
     const r = (i / steps) * maxRadius;
-    // Start winding smoothly from center outward
-    const x = cx + r * Math.cos(t - Math.PI / 2);
-    const y = cy + r * Math.sin(t - Math.PI / 2);
-    pts.push(`${i === 0 ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`);
+    const x = r * Math.cos(t - Math.PI / 2);
+    const y = r * Math.sin(t - Math.PI / 2);
+    raw.push({ x, y });
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
   }
-  return pts.join(" ");
+
+  // Shift so the spiral's bounding box is optically centered at (cx, cy)
+  const offsetX = cx - (minX + maxX) / 2;
+  const offsetY = cy - (minY + maxY) / 2;
+
+  return raw
+    .map(
+      (p, i) =>
+        `${i === 0 ? "M" : "L"} ${(p.x + offsetX).toFixed(2)} ${(p.y + offsetY).toFixed(2)}`,
+    )
+    .join(" ");
 }
 
-const SPIRAL_PATH = buildContinuousSpiralPath(180, 180, 2.7, 152, 260);
+const SPIRAL_PATH = buildContinuousSpiralPath(180, 180, 3.35, 148, 300);
 
 function AquaSpiralDisc() {
   return (
@@ -310,7 +328,7 @@ function AquaSpiralDisc() {
             d={SPIRAL_PATH}
             fill="none"
             stroke="#06347a"
-            strokeWidth="23"
+            strokeWidth="18.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -319,7 +337,7 @@ function AquaSpiralDisc() {
             d={SPIRAL_PATH}
             fill="none"
             stroke="url(#aquaSpiralMain)"
-            strokeWidth="19"
+            strokeWidth="15"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -328,10 +346,10 @@ function AquaSpiralDisc() {
             d={SPIRAL_PATH}
             fill="none"
             stroke="url(#aquaSpiralGloss)"
-            strokeWidth="7.2"
+            strokeWidth="5.6"
             strokeLinecap="round"
             strokeLinejoin="round"
-            transform="translate(0, -3)"
+            transform="translate(0, -2.4)"
           />
         </g>
       </svg>
